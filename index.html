@@ -618,28 +618,65 @@ $('generateCaptions').addEventListener('click',async()=>{
   list.innerHTML='<div class="caption-line"><span>Connect the transcription API to show the spoken words here.</span><small>API needed</small></div>';
  }
 });
-$('exportVideo').addEventListener('click',async()=>{
- const status=$('exportStatus');
- if(!uploadedVideoId){status.textContent='पहले अपनी अनुमति-प्राप्त वीडियो फाइल Upload करें और AI clips आने दें।';return;}
- const clip=clipRanges[currentClip-1];
- if(!clip){status.textContent='पहले एक clip चुनें।';return;}
- $('exportVideo').disabled=true;status.textContent='Clip export हो रही है… कृपया प्रतीक्षा करें।';
- try{
-  const data=await apiPost('/api/export-clip',{
-   videoId:uploadedVideoId,
-   startTime:clip.start,
-   endTime:clip.end,
-   format:$('exportFormat').value
-  });
-  if(data.downloadUrl){
-   status.innerHTML='';
-   const a=document.createElement('a');
-   a.href=data.downloadUrl;a.textContent='Download '+String(data.format||'video').toUpperCase();
-   a.target='_blank';a.rel='noopener';a.download='';status.append(a);
-  }else status.textContent=data.message||'Export completed, but no download link was returned.';
- }catch(err){status.textContent='Export failed: '+err.message;}
- finally{$('exportVideo').disabled=false;}
-});
+$('exportVideo').addEventListener('click', async () => {
+  const status = $('exportStatus');
 
+  if (!uploadedVideoId) {
+    status.textContent = 'पहले अपनी अनुमति वाली वीडियो Upload करें।';
+    return;
+  }
+
+  const clip = clipRanges[currentClip - 1];
+
+  if (!clip) {
+    status.textContent = 'पहले एक Clip चुनें।';
+    return;
+  }
+
+  const button = $('exportVideo');
+  button.disabled = true;
+  status.textContent = 'MP4 तैयार हो रही है...';
+
+  try {
+    const data = await apiPost('/api/export-clip', {
+      videoId: uploadedVideoId,
+      startTime: clip.start,
+      endTime: clip.end,
+      format: 'mp4'
+    });
+
+    if (!data.downloadUrl) {
+      throw new Error(data.message || 'Download link नहीं मिला।');
+    }
+
+    const downloadResponse = await fetch(
+      new URL(data.downloadUrl, API_BASE).href
+    );
+
+    if (!downloadResponse.ok) {
+      throw new Error('MP4 डाउनलोड नहीं हो पाई।');
+    }
+
+    const blob = await downloadResponse.blob();
+    const blobUrl = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = `ClipSpark-Clip-${currentClip}.mp4`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+
+    status.textContent = 'MP4 डाउनलोड शुरू हो गया है।';
+
+  } catch (error) {
+    status.textContent = 'Export failed: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+ 
 </script>
 </body></html>
