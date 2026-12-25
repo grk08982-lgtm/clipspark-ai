@@ -83,12 +83,26 @@
 .account-modal .btn{padding:13px;width:100%;margin-top:12px}
 @media(max-width:650px){.top{align-items:flex-start}.top-actions{flex-direction:column;align-items:flex-end}.field-row,.export-grid{grid-template-columns:1fr}}
 
+ 
+#uploadPanel{max-width:780px;border-color:#65459a;background:linear-gradient(145deg,#171222,#101010)}
+#sourceVideo{display:block;width:100%;padding:12px;background:#090909;border:1px dashed #655080;border-radius:10px;color:#ddd}
+#localVideoPreview{max-width:100%;max-height:420px;object-fit:contain}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="white"/></svg></div>ClipSpark <span class="gradient">AI</span></div><div class="top-actions"><div class="tag trial-tag">✦ FIRST FREE TRIAL</div><button class="btn secondary account-open" id="accountOpen" type="button" aria-expanded="false"><span class="account-avatar" id="accountAvatar" aria-hidden="true">G</span><span class="account-name" id="accountName">Login with Google</span></button><div class="account-menu" id="accountMenu" aria-hidden="true"><div class="account-menu-profile"><img class="account-menu-photo" id="menuProfilePhoto" alt="Google profile" src="" style="display:none"><span class="account-menu-photo" id="menuProfileFallback" style="display:grid;place-items:center;color:white;font-weight:900">G</span><div><div class="account-menu-name" id="menuProfileName">Google Account</div><div class="account-menu-email" id="menuProfileEmail"></div></div></div><button class="btn secondary" type="button" id="menuLogout">Logout</button></div></div></header>
 <section class="hero"><div class="eyebrow">TURN LONG VIDEOS INTO VIRAL SHORTS</div><h1>Make every moment <span class="gradient">count.</span></h1><p>Paste your YouTube video link and create four separate short-form clip previews.</p></section>
+<section class="feature-panel" id="uploadPanel">
+ <h3>✦ Upload Video · AI Clip Cutting</h3>
+ <p class="feature-sub">Upload a video file that you own or have permission to edit. You can preview it here; server-side AI analysis and MP4 cutting will be connected in the next backend update.</p>
+ <label for="sourceVideo">Choose video file</label>
+ <input id="sourceVideo" type="file" accept="video/*">
+ <div id="uploadFileInfo" class="export-status">No video selected.</div>
+ <video id="localVideoPreview" controls playsinline class="clip-player hidden" style="margin-top:12px"></video>
+ <button class="btn" id="prepareUploadBtn" type="button" disabled style="padding:13px 18px;margin-top:12px">Continue to AI Clip Cutting →</button>
+ <div id="uploadStatus" class="export-status" aria-live="polite"></div>
+</section>
 <section class="panel" id="inputPanel"><label class="label" for="ytUrl">YouTube video URL</label><div class="urlrow"><input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off"><button class="btn" id="checkBtn">Check Video&nbsp; →</button></div><div class="hint">Paste a public YouTube video link to preview it before creating clips.</div><div class="status" id="status"></div></section>
 <section id="videoCard" class="video-card hidden">
  <div class="video-head"><span class="step">STEP 01 / VIDEO CONFIRMATION</span><span class="pill">VIDEO FOUND</span></div>
@@ -200,7 +214,33 @@
  </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
+/* Local video selection and preview. Actual AI processing/MP4 cutting requires
+   the matching server upload + FFmpeg routes; this UI does not fake that work. */
+(function setupLocalVideoUpload(){
+ const input=$('sourceVideo'), preview=$('localVideoPreview'), info=$('uploadFileInfo');
+ const button=$('prepareUploadBtn'), status=$('uploadStatus');
+ let previewUrl='';
+ input.addEventListener('change',()=>{
+  const file=input.files && input.files[0];
+  status.textContent='';
+  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}
+  preview.pause();preview.removeAttribute('src');preview.load();preview.classList.add('hidden');
+  button.disabled=true;
+  if(!file){info.textContent='No video selected.';return;}
+  if(!file.type.startsWith('video/')){input.value='';info.textContent='Please choose a valid video file.';return;}
+  info.textContent=file.name+' · '+(file.size/1024/1024).toFixed(1)+' MB';
+  previewUrl=URL.createObjectURL(file);preview.src=previewUrl;preview.classList.remove('hidden');
+  button.disabled=false;
+  status.textContent='Video is ready for local preview. Server-side AI analysis and MP4 cutting are not connected yet.';
+ });
+ button.addEventListener('click',()=>{
+  if(!input.files || !input.files[0])return;
+  status.textContent='Video selected. Next step: connect the backend upload, AI analysis and FFmpeg clip-rendering routes.';
+ });
+ window.addEventListener('beforeunload',()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);});
+})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id);
