@@ -21,7 +21,7 @@
 .clip-player-wrap{max-width:900px;margin:18px auto;background:#090810;border:1px solid #47385f;border-radius:16px;padding:12px}
 .clip-player{width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius:10px;display:block}
 .player-help{color:var(--muted);font-size:12px;line-height:1.5;margin:9px 3px 2px}
-.clipthumb{cursor:pointer}
+.clipthumb{cursor:pointer}.clipthumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px}.clipthumb .duration{z-index:2;pointer-events:none}.clipthumb:after{pointer-events:none}
 .clip.active .clipthumb{outline:2px solid #a78bfa;outline-offset:2px}
 @media(max-width:650px){.clip-player-wrap{padding:8px}.clip-player{min-height:190px}}
 
@@ -295,11 +295,28 @@ function playClip(index){
  }
  $('playerHelp').textContent=clip.label+' · Selected clip only · '+formatTime(clip.start)+' – '+formatTime(clip.end)+'.';
 }
+function updateClipScenePreviews(){
+ document.querySelectorAll('.clip').forEach((card,i)=>{
+  const box=card.querySelector('.clipthumb');
+  if(!box || !videoId) return;
+  const start=clipRanges[i].start;
+  const frame=document.createElement('iframe');
+  frame.title='Clip '+String(i+1).padStart(2,'0')+' scene preview at '+formatTime(start);
+  frame.loading='lazy';
+  frame.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)+'?start='+start+'&controls=1&rel=0&playsinline=1';
+  const duration=box.querySelector('.duration');
+  box.replaceChildren(frame);
+  if(duration) box.appendChild(duration);
+ });
+}
+
 $('yesBtn').addEventListener('click',()=>{
  $('yesBtn').disabled=true;$('scanSection').classList.remove('hidden');$('results').classList.add('hidden');$('scanBox').classList.remove('hidden');
  $('scanSection').scrollIntoView({behavior:'smooth',block:'start'});
  let p=0;const labels=['Preparing YouTube preview…','Setting up four sample time ranges…','Loading the clip player…','Getting your preview workspace ready…'];
- const timer=setInterval(()=>{p+=20;$('bar').style.width=p+'%';$('percent').textContent=p+'%';$('scanText').textContent=labels[Math.min(3,Math.floor((p-1)/30))];if(p>=100){clearInterval(timer);$('scanHeading').textContent='Your preview workspace is ready!';$('scanText').textContent='Select any of the four sample time ranges to play it.';$('results').classList.remove('hidden');$('yesBtn').disabled=false;playClip(1);setTimeout(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}),300);}},180);
+ const timer=setInterval(()=>{p+=20;$('bar').style.width=p+'%';$('percent').textContent=p+'%';$('scanText').textContent=labels[Math.min(3,Math.floor((p-1)/30))];if(p>=100){clearInterval(timer);$('scanHeading').textContent='Your preview workspace is ready!';$('scanText').textContent='Select any of the four sample time ranges to play it.';$('results').classList.remove('hidden');updateClipScenePreviews();$('yesBtn').disabled=false;playClip(1);setTimeout(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}),300);}},180);
 });
 function selectClip(el, scrollToEditor){
  document.querySelectorAll('.clip').forEach(x=>x.classList.remove('active'));
