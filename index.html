@@ -96,9 +96,9 @@
  <div class="confirm"><strong>Is this the video you want to turn into clips?</strong><div class="actions"><button class="btn secondary" id="noBtn">No</button><button class="btn yes" id="yesBtn">Yes, continue&nbsp; →</button></div></div>
 </section>
 <section id="scanSection" class="hidden">
- <div class="section-title"><h2>Preview your <span class="gradient">video segments</span></h2><p>Choose one of the four sample time ranges to preview it in the player below.</p></div>
+ <div class="section-title"><h2>Preview your <span class="gradient">video segments</span></h2><p>AI will find notable moments; choose one of the detected clips to preview it below.</p></div>
  <div class="scanbox" id="scanBox"><div class="orb">✦</div><h3 id="scanHeading">AI is analysing your video…</h3><div class="scantext" id="scanText">Checking scenes, speech and potential highlights</div><div class="progress"><div class="bar" id="bar"></div></div><div class="scantext" id="percent">0%</div></div>
- <div id="results" class="hidden"><div class="section-title"><h2>Your <span class="gradient">4 previews</span> are ready</h2><p>Select a segment to play that part of your YouTube video.</p></div>
+ <div id="results" class="hidden"><div class="section-title"><h2>Your <span class="gradient">AI-detected clips</span> are ready</h2><p>Select an AI-detected moment to preview that part of your video.</p></div>
  <div class="clipgrid" id="clipGrid">
  <div class="clip active" data-clip="1"><div class="clipthumb">▶<span class="duration">01:10</span></div><div class="clipinfo"><strong>Clip 01 · Full Clip</strong><small>00:12 – 01:22</small></div></div>
  <div class="clip" data-clip="2"><div class="clipthumb">▶<span class="duration">01:15</span></div><div class="clipinfo"><strong>Clip 02 · Full Clip</strong><small>02:18 – 03:33</small></div><div class="clip-actions"><button class="btn secondary preview-clip">Preview clip</button><button class="btn use-clip">Edit this</button></div></div>
@@ -177,7 +177,7 @@
    <button class="btn" type="button" onclick="alert('Payment checkout is not connected yet. Connect your payment gateway to activate this package.')">Get 500 Shots</button>
   </article>
  </div>
- <div class="notice"><strong>Important:</strong> The current page can preview YouTube time ranges, but it does not yet run real AI highlight detection, create separate downloadable MP4 clips, deduct shot credits, or process payments. Those features need backend and payment-gateway integration.</div>
+ <div class="notice"><strong>Important:</strong> AI analysis can suggest moments and timestamps. It does not yet create downloadable MP4 clips, deduct shot credits, or process payments. Review all suggested timestamps before use.</div>
 </section>
 
 <div class="footer">CLIPSPARK AI · CREATE SOMETHING AMAZING</div>
@@ -250,7 +250,7 @@ $('checkBtn').addEventListener('click',async()=>{
  }
 });
 $('noBtn').addEventListener('click',()=>{$('videoCard').classList.add('hidden');$('editorVideo').src=''; if(ccPlayer && ccPlayer.stopVideo){try{ccPlayer.stopVideo();}catch(e){}}$('status').textContent='No problem — paste the correct video link.';$('ytUrl').focus();});
-const clipRanges = [
+let clipRanges = [
  {start:12,end:82,label:'CLIP 01'},
  {start:138,end:213,label:'CLIP 02'},
  {start:306,end:381,label:'CLIP 03'},
@@ -312,11 +312,53 @@ function updateClipScenePreviews(){
  });
 }
 
-$('yesBtn').addEventListener('click',()=>{
- $('yesBtn').disabled=true;$('scanSection').classList.remove('hidden');$('results').classList.add('hidden');$('scanBox').classList.remove('hidden');
+function escapeHTML(value){
+ return String(value ?? '').replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+}
+function renderAnalyzedClips(events){
+ clipRanges = events.slice(0,4).map((event,index)=>({
+  start:Math.max(0,Math.floor(Number(event.startTime))),
+  end:Math.max(1,Math.ceil(Number(event.endTime))),
+  label:'CLIP '+String(index+1).padStart(2,'0'),
+  title:event.title || event.category || ('Moment '+(index+1)),
+  category:event.category || 'Interesting Moments',
+  reason:event.reason || ''
+ })).filter(clip=>clip.end>clip.start);
+ $('clipGrid').innerHTML = clipRanges.map((clip,index)=>{
+  const duration=formatTime(clip.end-clip.start);
+  return `<div class=\"clip${index===0?' active':''}\" data-clip=\"${index+1}\"><div class=\"clipthumb\">▶<span class=\"duration\">${duration}</span></div><div class=\"clipinfo\"><strong>${escapeHTML(clip.category)} · ${escapeHTML(clip.title)}</strong><small>${formatTime(clip.start)} – ${formatTime(clip.end)}</small><small>${escapeHTML(clip.reason)}</small></div><div class=\"clip-actions\"><button class=\"btn secondary preview-clip\" type=\"button\">Preview clip</button><button class=\"btn use-clip\" type=\"button\">Edit this</button></div></div>`;
+ }).join('');
+ $('activeClipLabel').textContent=clipRanges.length?'CLIP 01':'NO CLIPS';
+}
+$('yesBtn').addEventListener('click',async()=>{
+ $('yesBtn').disabled=true;
+ $('scanSection').classList.remove('hidden');
+ $('results').classList.add('hidden');
+ $('scanBox').classList.remove('hidden');
+ $('bar').style.width='12%';$('percent').textContent='12%';
+ $('scanHeading').textContent='AI is analysing your video…';
+ $('scanText').textContent='Sending the public video link to Gemini for scene analysis…';
  $('scanSection').scrollIntoView({behavior:'smooth',block:'start'});
- let p=0;const labels=['Preparing YouTube preview…','Setting up four sample time ranges…','Loading the clip player…','Getting your preview workspace ready…'];
- const timer=setInterval(()=>{p+=20;$('bar').style.width=p+'%';$('percent').textContent=p+'%';$('scanText').textContent=labels[Math.min(3,Math.floor((p-1)/30))];if(p>=100){clearInterval(timer);$('scanHeading').textContent='Your preview workspace is ready!';$('scanText').textContent='Select any of the four sample time ranges to play it.';$('results').classList.remove('hidden');updateClipScenePreviews();$('yesBtn').disabled=false;playClip(1);setTimeout(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}),300);}},180);
+ try{
+  const result=await apiPost('/api/analyze-video',{url:$('ytUrl').value.trim()});
+  if(!result.success) throw new Error(result.message || 'AI analysis failed.');
+  const events=Array.isArray(result.analysis?.events)?result.analysis.events:[];
+  if(!events.length) throw new Error('AI को कोई भरोसेमंद क्लिप मोमेंट नहीं मिला। दूसरी अनुमति-प्राप्त सार्वजनिक वीडियो से कोशिश करें।');
+  renderAnalyzedClips(events);
+  $('bar').style.width='100%';$('percent').textContent='100%';
+  $('scanHeading').textContent='AI analysis completed!';
+  $('scanText').textContent=(result.analysis.summary || 'AI ने वीडियो के संभावित मोमेंट पहचान लिए हैं।')+' कृपया टाइमस्टैम्प जाँच लें।';
+  $('results').classList.remove('hidden');
+  updateClipScenePreviews();
+  playClip(1);
+  setTimeout(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}),300);
+ }catch(error){
+  $('scanHeading').textContent='AI analysis could not be completed';
+  $('scanText').textContent=error.message;
+  $('bar').style.width='0%';$('percent').textContent='0%';
+ }finally{
+  $('yesBtn').disabled=false;
+ }
 });
 function selectClip(el, scrollToEditor){
  document.querySelectorAll('.clip').forEach(x=>x.classList.remove('active'));
@@ -328,10 +370,11 @@ function selectClip(el, scrollToEditor){
  playClip(currentClip);
  if(scrollToEditor) $('activeClipLabel').scrollIntoView({behavior:'smooth',block:'center'});
 }
-document.querySelectorAll('.clip').forEach(el=>{
- el.addEventListener('click',e=>{if(e.target.closest('button'))return;selectClip(el,false);});
- el.querySelector('.preview-clip')?.addEventListener('click',e=>{e.stopPropagation();selectClip(el,false);});
- el.querySelector('.use-clip')?.addEventListener('click',e=>{e.stopPropagation();selectClip(el,true);});
+$('clipGrid').addEventListener('click',e=>{
+ const card=e.target.closest('.clip');
+ if(!card)return;
+ if(e.target.closest('button'))e.stopPropagation();
+ selectClip(card,!!e.target.closest('.use-clip'));
 });
 document.querySelectorAll('#ratios .choice').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#ratios .choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('canvas').className='canvas'+(b.dataset.ratio==='16:9'?' landscape':b.dataset.ratio==='1:1'?' square':'');}));
 $('fontSize').addEventListener('input',e=>$('captionDemo').style.fontSize=e.target.value+'px');
