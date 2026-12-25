@@ -113,10 +113,15 @@
  <div class="editpanel"><div class="edithead"><h3>✦ Edit your clip</h3><span class="pill" id="activeClipLabel">CLIP 01</span></div><div class="editgrid"><div class="preview">
   <div class="canvas" id="canvas">
    <iframe id="editorVideo" title="Selected clip inside editor" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+   <div class="caption-demo" id="captionDemo" title="Drag this text to reposition it">THAT WAS<br>INSANE!</div>
   </div>
+  <div class="smallnote">Tip: वीडियो पर टेक्स्ट को उंगली/माउस से पकड़कर अपनी पसंद की जगह ले जाएँ।</div>
  </div><div class="controls">
+ <label for="captionInput">Caption text</label><input id="captionInput" value="THAT WAS INSANE!">
+ <label>Caption style</label><div class="choices" id="styles"><button class="choice selected" data-style="bold">Bold Pop</button><button class="choice" data-style="neon">Neon Glow</button><button class="choice" data-style="clean">Clean</button><button class="choice" data-style="comic">Comic</button></div>
  <label>Video ratio</label><div class="choices" id="ratios"><button class="choice selected" data-ratio="9:16">9:16 Shorts</button><button class="choice" data-ratio="1:1">1:1 Square</button><button class="choice" data-ratio="16:9">16:9 Wide</button></div>
- <div class="smallnote">यहाँ चुनी हुई क्लिप का प्रीव्यू और वीडियो रेशियो चुनें। सबटाइटल बनाने के लिए नीचे Auto Captions / Subtitles का उपयोग करें।</div>
+ <label for="fontSize">Text size</label><input type="range" id="fontSize" min="16" max="38" value="25">
+ <div class="smallnote">Editing controls update the preview design. To generate real AI-detected highlights and export four separate MP4 files, connect a video-processing backend/API; the sample time ranges shown here are demo data until that backend is connected.</div>
  </div></div></div>
  <section class="feature-panel" id="captionsPanel">
   <h3>✦ Auto Captions / Subtitles</h3>
@@ -257,6 +262,8 @@ function selectClip(el, scrollToEditor){
  document.querySelectorAll('.clip').forEach(x=>x.classList.remove('active'));
  el.classList.add('active');currentClip=Number(el.dataset.clip);
  $('activeClipLabel').textContent='CLIP 0'+currentClip;
+ $('captionInput').value=['THAT WAS INSANE!','WAIT FOR IT!','NO WAY THAT HAPPENED!','THE BEST MOMENT!'][currentClip-1];
+ $('captionDemo').textContent=$('captionInput').value;
  playClip(currentClip);
  if(scrollToEditor) $('activeClipLabel').scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -265,7 +272,35 @@ document.querySelectorAll('.clip').forEach(el=>{
  el.querySelector('.preview-clip')?.addEventListener('click',e=>{e.stopPropagation();selectClip(el,false);});
  el.querySelector('.use-clip')?.addEventListener('click',e=>{e.stopPropagation();selectClip(el,true);});
 });
+$('captionInput').addEventListener('input',e=>{$('captionDemo').textContent=e.target.value||'YOUR TEXT';});
+document.querySelectorAll('#styles .choice').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#styles .choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');const c=$('captionDemo');c.style.textShadow='';c.style.fontStyle='normal';c.style.letterSpacing='-0.7px';if(b.dataset.style==='neon')c.style.textShadow='0 0 7px #e879f9,0 0 18px #c026d3';if(b.dataset.style==='clean'){c.style.textShadow='none';c.style.fontWeight='700';c.style.letterSpacing='0'}if(b.dataset.style==='comic'){c.style.textShadow='3px 4px 0 #000, -2px -2px 0 #facc15';c.style.fontStyle='italic';}}));
 document.querySelectorAll('#ratios .choice').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#ratios .choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('canvas').className='canvas'+(b.dataset.ratio==='16:9'?' landscape':b.dataset.ratio==='1:1'?' square':'');}));
+$('fontSize').addEventListener('input',e=>$('captionDemo').style.fontSize=e.target.value+'px');
+
+// Drag caption text anywhere within the video canvas (mouse + touch).
+(function enableCaptionDrag(){
+ const canvas=$('canvas'), caption=$('captionDemo');
+ let dragging=false, startX=0, startY=0, baseX=50, baseY=50;
+ function point(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height};}
+ caption.addEventListener('pointerdown',e=>{
+  dragging=true;caption.setPointerCapture(e.pointerId);
+  const p=point(e);startX=p.x;startY=p.y;
+  const left=parseFloat(caption.dataset.x||'50'),top=parseFloat(caption.dataset.y||'50');
+  baseX=left;baseY=top;e.preventDefault();
+ });
+ caption.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const p=point(e);
+  const x=Math.max(5,Math.min(95,baseX+(p.x-startX)/p.w*100));
+  const y=Math.max(5,Math.min(95,baseY+(p.y-startY)/p.h*100));
+  caption.dataset.x=x;caption.dataset.y=y;
+  caption.style.left=x+'%';caption.style.top=y+'%';
+ });
+ function stop(){dragging=false;}
+ caption.addEventListener('pointerup',stop);
+ caption.addEventListener('pointercancel',stop);
+})();
+
 
 // Backend endpoints. Configure these routes on your server before publishing.
 const API_BASE = 'https://clipspark-ai-backend.onrender.com';
@@ -277,7 +312,7 @@ async function apiPost(path, payload){
 }
 async function refreshTrialStatus(){
  try{
-  const r=await fetch(API_BASE+'/api/trial/status');
+  const r=await fetch(API_BASE+'/api/trial/status',{});
   if(!r.ok)return;
   const d=await r.json();
   if(d.trialUsed){$('accountOpen').textContent='Account';$('accountOpen').disabled=false;$('accountOpen').title='Free trial already used';$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}
@@ -324,8 +359,7 @@ $('googleSignOut').addEventListener('click',async()=>{
  $('googleSignIn').style.display='block';$('googleSignOut').style.display='none';$('accountOpen').textContent='Login with Google';$('accountStatus').textContent='आप लॉगआउट हो गए हैं।';
 });
 $('applyCaptionStyle').addEventListener('click',()=>{
- const el=$('captionList');
- el.classList.remove('anim-pop','anim-bounce','anim-fade','anim-type');
+ const el=$('captionDemo');el.classList.remove('anim-pop','anim-bounce','anim-fade','anim-type');
  const type=$('captionAnimation').value;
  if(type!=='none'){void el.offsetWidth;el.classList.add('anim-'+type);}
 });
