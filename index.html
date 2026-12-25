@@ -270,14 +270,14 @@ document.querySelectorAll('#ratios .choice').forEach(b=>b.addEventListener('clic
 // Backend endpoints. Configure these routes on your server before publishing.
 const API_BASE = 'https://clipspark-ai-backend.onrender.com';
 async function apiPost(path, payload){
- const response=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify(payload)});
+ const response=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
  let data={};try{data=await response.json();}catch(e){}
  if(!response.ok)throw new Error(data.message||('Request failed ('+response.status+')'));
  return data;
 }
 async function refreshTrialStatus(){
  try{
-  const r=await fetch(API_BASE+'/api/trial/status',{credentials:'include'});
+  const r=await fetch(API_BASE+'/api/trial/status');
   if(!r.ok)return;
   const d=await r.json();
   if(d.trialUsed){$('accountOpen').textContent='Account';$('accountOpen').disabled=false;$('accountOpen').title='Free trial already used';$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}
@@ -307,7 +307,7 @@ if(firebaseConfigured && window.firebase){
    $('googleSignIn').style.display='none';$('googleSignOut').style.display='block';
    try{
     const token=await user.getIdToken();
-    const r=await fetch(API_BASE+'/api/auth/session',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},credentials:'include'});
+    const r=await fetch(API_BASE+'/api/auth/session',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}});
     if(r.ok){const d=await r.json();if(d.trialUsed){$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}}
     else $('accountStatus').textContent+=' · Trial sync के लिए backend setup बाकी है।';
    }catch(e){$('accountStatus').textContent+=' · Trial sync backend से कनेक्ट नहीं हुआ।';}
