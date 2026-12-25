@@ -392,7 +392,7 @@ function setAccountHeader(user){
   const email=user.email||'';
   name.textContent=fullName;
   button.classList.add('logged-in');
-  button.title=fullName+(email?' · '+email:'');
+  button.title=fullName+(email?' · '+email:'')+' — अकाउंट विवरण और Logout के लिए टैप करें';
   if(user.photoURL){
    avatar.textContent='';avatar.style.backgroundImage='url("'+user.photoURL.replace(/["\\]/g,'')+'")';avatar.style.backgroundSize='cover';avatar.style.backgroundPosition='center';avatar.style.backgroundColor='transparent';
    photo.src=user.photoURL;photo.style.display='block';fallback.style.display='none';
@@ -410,39 +410,45 @@ function setAccountHeader(user){
   $('googleSignIn').style.display='flex';$('googleSignOut').style.display='none';
  }
 }
-try{
- if(!window.firebase)throw new Error('Firebase SDK load नहीं हुआ। इंटरनेट कनेक्शन जाँचें।');
- if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
- firebaseAuth=firebase.auth();
- firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
- firebaseAuth.getRedirectResult().catch(e=>{
-  if(e && e.code && e.code!=='auth/no-auth-event')$('accountStatus').textContent='Google Login error: '+(e.message||e.code);
- });
- firebaseAuth.onAuthStateChanged(async user=>{
-  setAccountHeader(user);
-  if(!user){$('accountStatus').textContent='Google Login के लिए Continue with Google दबाएँ।';return;}
-  $('accountStatus').textContent='Google से लॉगिन सफल: '+(user.email||'');
-  $('googleSignIn').style.display='none';$('googleSignOut').style.display='block';
-  try{
-   const token=await user.getIdToken();
-   const r=await fetch(API_BASE+'/api/auth/session',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}});
-   if(r.ok){const d=await r.json();if(d.trialUsed){$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}}
-   else $('accountStatus').textContent+=' · Trial sync के लिए backend setup बाकी है।';
-  }catch(e){$('accountStatus').textContent+=' · Trial sync backend से कनेक्ट नहीं हुआ।';}
- });
-}catch(e){$('accountStatus').textContent='Firebase setup error: '+e.message;}
+async function initFirebaseAuth(){
+ try{
+  if(!window.firebase)throw new Error('Firebase SDK load नहीं हुआ। इंटरनेट कनेक्शन जाँचें।');
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  firebaseAuth=firebase.auth();
+  await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  firebaseAuth.onAuthStateChanged(async user=>{
+   setAccountHeader(user);
+   if(!user){$('accountStatus').textContent='Google Login के लिए Continue with Google दबाएँ।';return;}
+   $('accountStatus').textContent='लॉगिन सफल: '+(user.email||'');
+   try{
+    const token=await user.getIdToken();
+    const r=await fetch(API_BASE+'/api/auth/session',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}});
+    if(r.ok){const d=await r.json();if(d.trialUsed)$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}
+   }catch(e){/* Login remains valid even if trial sync endpoint is unavailable. */}
+  });
+ }catch(e){$('accountStatus').textContent='Firebase setup error: '+(e.message||e);}
+}
+initFirebaseAuth();
 $('googleSignIn').addEventListener('click',async()=>{
- if(!firebaseAuth){$('accountStatus').textContent='Firebase शुरू नहीं हो पाया। पेज रीफ्रेश करके दोबारा कोशिश करें।';return;}
+ if(!firebaseAuth){$('accountStatus').textContent='Firebase शुरू नहीं हुआ। पेज Refresh करके फिर कोशिश करें।';return;}
  try{
   const provider=new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({prompt:'select_account'});
-  $('accountStatus').textContent='Google sign-in पर भेजा जा रहा है…';
-  await firebaseAuth.signInWithRedirect(provider);
- }catch(e){$('accountStatus').textContent='Google Login error: '+(e.message||e.code);}
+  $('accountStatus').textContent='Google अकाउंट खुल रहा है…';
+  // Popup works better in mobile browsers; redirect is a fallback if popups are blocked.
+  const result=await firebaseAuth.signInWithPopup(provider);
+  if(result && result.user){setAccountHeader(result.user);$('accountStatus').textContent='लॉगिन सफल: '+(result.user.email||'');}
+ }catch(e){
+  if(e && (e.code==='auth/popup-blocked'||e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')){
+   try{$('accountStatus').textContent='Google लॉगिन पर भेजा जा रहा है…';const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await firebaseAuth.signInWithRedirect(provider);return;}
+   catch(re){e=re;}
+  }
+  $('accountStatus').textContent='Google Login Error: '+(e.code||'')+' '+(e.message||'');
+ }
 });
 $('googleSignOut').addEventListener('click',async()=>{
  try{if(firebaseAuth)await firebaseAuth.signOut();setAccountHeader(null);$('accountStatus').textContent='आप लॉगआउट हो गए हैं।';$('accountModal').classList.remove('open');}
- catch(e){$('accountStatus').textContent='Logout error: '+(e.message||e.code);}
+ catch(e){$('accountStatus').textContent='Logout Error: '+(e.message||e.code);}
 });
 $('applyCaptionStyle').addEventListener('click',()=>{
  const el=$('captionDemo');el.classList.remove('anim-pop','anim-bounce','anim-fade','anim-type');
