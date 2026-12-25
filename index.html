@@ -349,7 +349,7 @@ $('fontSize').addEventListener('input',e=>$('captionDemo').style.fontSize=e.targ
 // Backend endpoints. Configure these routes on your server before publishing.
 const API_BASE = 'https://clipspark-ai-backend.onrender.com';
 async function apiPost(path, payload){
- const response=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify(payload)});
+ const response=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
  let data={};try{data=await response.json();}catch(e){}
  if(!response.ok)throw new Error(data.message||('Request failed ('+response.status+')'));
  return data;
