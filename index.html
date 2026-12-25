@@ -51,7 +51,7 @@
 
 
 .top-actions{display:flex;align-items:center;gap:9px}.trial-tag{color:#bbf7d0;border-color:#286345;background:#10251a}
-.account-open{padding:9px 12px!important;font-size:11px}
+.account-open{padding:7px 10px!important;font-size:11px;display:flex;align-items:center;gap:7px;max-width:190px;white-space:normal;text-align:left}.account-open .account-avatar{width:28px;height:28px;flex:0 0 28px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#8b5cf6,#d946ef);display:grid;place-items:center;color:#fff;font-size:11px;font-weight:900}.account-open .account-name{display:block;line-height:1.2;overflow-wrap:anywhere;font-weight:800}.account-open.logged-in{border-color:#66508b;background:#211a2e}
 .feature-panel{max-width:900px;margin:18px auto;background:#101010;border:1px solid #303030;border-radius:18px;padding:20px}
 .feature-panel h3{margin:0 0 8px;font-size:18px}
 .feature-sub{color:var(--muted);font-size:12px;line-height:1.6;margin:0 0 15px}
@@ -86,7 +86,7 @@
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="white"/></svg></div>ClipSpark <span class="gradient">AI</span></div><div class="top-actions"><div class="tag trial-tag">✦ FIRST FREE TRIAL</div><button class="btn secondary account-open" id="accountOpen">Login with Google</button></div></header>
+<header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="white"/></svg></div>ClipSpark <span class="gradient">AI</span></div><div class="top-actions"><div class="tag trial-tag">✦ FIRST FREE TRIAL</div><button class="btn secondary account-open" id="accountOpen" type="button"><span class="account-avatar" id="accountAvatar" aria-hidden="true">G</span><span class="account-name" id="accountName">Login with Google</span></button></div></header>
 <section class="hero"><div class="eyebrow">TURN LONG VIDEOS INTO VIRAL SHORTS</div><h1>Make every moment <span class="gradient">count.</span></h1><p>Paste your YouTube video link and create four separate short-form clip previews.</p></section>
 <section class="panel" id="inputPanel"><label class="label" for="ytUrl">YouTube video URL</label><div class="urlrow"><input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off"><button class="btn" id="checkBtn">Check Video&nbsp; →</button></div><div class="hint">Paste a public YouTube video link to preview it before creating clips.</div><div class="status" id="status"></div></section>
 <section id="videoCard" class="video-card hidden">
@@ -362,7 +362,7 @@ async function refreshTrialStatus(){
   const r=await fetch(API_BASE+'/api/trial/status');
   if(!r.ok)return;
   const d=await r.json();
-  if(d.trialUsed){$('accountOpen').textContent='Account';$('accountOpen').disabled=false;$('accountOpen').title='Free trial already used';$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}
+  if(d.trialUsed){$('accountOpen').title='Free trial already used';$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}
  }catch(e){}
 }
 refreshTrialStatus();
@@ -379,6 +379,20 @@ const firebaseConfig = {
  appId: "1:635919127563:web:d85fd14b6a629ad439e30e"
 };
 let firebaseAuth=null;
+function setAccountHeader(user){
+ const avatar=$('accountAvatar'),name=$('accountName'),button=$('accountOpen');
+ if(user){
+  const fullName=(user.displayName||user.email||'My Account').trim();
+  name.textContent=fullName;
+  button.classList.add('logged-in');
+  button.title=fullName+(user.email?' · '+user.email:'');
+  if(user.photoURL){avatar.textContent='';avatar.style.backgroundImage='none';avatar.style.backgroundColor='transparent';avatar.innerHTML='';avatar.style.background='transparent';avatar.style.backgroundImage='none';avatar.style.overflow='hidden';avatar.style.padding='0';avatar.style.display='block';avatar.style.backgroundImage='url("'+user.photoURL.replace(/["\\]/g,'')+'")';avatar.style.backgroundSize='cover';avatar.style.backgroundPosition='center';}
+  else {avatar.style.cssText='';avatar.className='account-avatar';avatar.textContent=fullName.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();}
+ }else{
+  name.textContent='Login with Google';button.classList.remove('logged-in');button.title='Login with Google';
+  avatar.style.cssText='';avatar.className='account-avatar';avatar.textContent='G';
+ }
+}
 try{
  if(!window.firebase)throw new Error('Firebase SDK load नहीं हुआ। इंटरनेट कनेक्शन जाँचें।');
  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
@@ -389,7 +403,7 @@ try{
  });
  firebaseAuth.onAuthStateChanged(async user=>{
   if(!user)return;
-  $('accountOpen').textContent=user.displayName||'My Account';
+  setAccountHeader(user);
   $('accountStatus').textContent='Google से लॉगिन सफल: '+(user.email||'');
   $('googleSignIn').style.display='none';$('googleSignOut').style.display='block';
   try{
@@ -411,7 +425,7 @@ $('googleSignIn').addEventListener('click',async()=>{
 });
 $('googleSignOut').addEventListener('click',async()=>{
  if(firebaseAuth)await firebaseAuth.signOut();
- $('googleSignIn').style.display='block';$('googleSignOut').style.display='none';$('accountOpen').textContent='Login with Google';$('accountStatus').textContent='आप लॉगआउट हो गए हैं।';
+ $('googleSignIn').style.display='block';$('googleSignOut').style.display='none';setAccountHeader(null);$('accountStatus').textContent='आप लॉगआउट हो गए हैं।';
 });
 $('applyCaptionStyle').addEventListener('click',()=>{
  const el=$('captionDemo');el.classList.remove('anim-pop','anim-bounce','anim-fade','anim-type');
