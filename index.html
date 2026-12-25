@@ -113,15 +113,13 @@
  <div class="editpanel"><div class="edithead"><h3>✦ Edit your clip</h3><span class="pill" id="activeClipLabel">CLIP 01</span></div><div class="editgrid"><div class="preview">
   <div class="canvas" id="canvas">
    <iframe id="editorVideo" title="Selected clip inside editor" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-   <div class="caption-demo" id="captionDemo" title="Drag this text to reposition it">THAT WAS<br>INSANE!</div>
+   <div class="caption-demo" id="captionDemo" title="Drag the actual subtitles to reposition them" style="display:none" aria-live="polite"></div>
   </div>
   <div class="smallnote">Tip: वीडियो पर टेक्स्ट को उंगली/माउस से पकड़कर अपनी पसंद की जगह ले जाएँ।</div>
  </div><div class="controls">
- <label for="captionInput">Caption text</label><input id="captionInput" value="THAT WAS INSANE!">
- <label>Caption style</label><div class="choices" id="styles"><button class="choice selected" data-style="bold">Bold Pop</button><button class="choice" data-style="neon">Neon Glow</button><button class="choice" data-style="clean">Clean</button><button class="choice" data-style="comic">Comic</button></div>
  <label>Video ratio</label><div class="choices" id="ratios"><button class="choice selected" data-ratio="9:16">9:16 Shorts</button><button class="choice" data-ratio="1:1">1:1 Square</button><button class="choice" data-ratio="16:9">16:9 Wide</button></div>
  <label for="fontSize">Text size</label><input type="range" id="fontSize" min="16" max="38" value="25">
- <div class="smallnote">Editing controls update the preview design. To generate real AI-detected highlights and export four separate MP4 files, connect a video-processing backend/API; the sample time ranges shown here are demo data until that backend is connected.</div>
+ <div class="smallnote">Auto CC text appears on this video preview after speech recognition; drag that CC text to reposition it.  To generate real AI-detected highlights and export four separate MP4 files, connect a video-processing backend/API; the sample time ranges shown here are demo data until that backend is connected.</div>
  </div></div></div>
  <section class="feature-panel" id="captionsPanel">
   <h3>✦ Auto Captions / Subtitles</h3>
@@ -250,11 +248,34 @@ function formatTime(seconds){
  const m=Math.floor(seconds/60),s=seconds%60;
  return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
 }
+let activeCaptionSegments=[];
+let ccPlayer=null, ccSyncTimer=null;
+function startCaptionSync(){
+ if(ccSyncTimer)clearInterval(ccSyncTimer);
+ ccSyncTimer=setInterval(()=>{
+  if(!activeCaptionSegments.length || !ccPlayer || typeof ccPlayer.getCurrentTime!=='function')return;
+  let t=0;try{t=ccPlayer.getCurrentTime();}catch(e){return;}
+  const seg=activeCaptionSegments.find(c=>t>=Number(c.start||0) && t<Number(c.end ?? (Number(c.start||0)+3)));
+  const overlay=$('captionDemo');
+  if(seg){overlay.textContent=seg.text||'';overlay.style.display='block';}
+  else overlay.style.display='none';
+ },100);
+}
+window.onYouTubeIframeAPIReady=function(){
+ try{
+  ccPlayer=new YT.Player('editorVideo',{events:{onReady:startCaptionSync,onStateChange:startCaptionSync}});
+ }catch(e){}
+};
+(function loadYouTubeIframeApi(){
+ if(!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')){
+  const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
+ }
+})();
 function playClip(index){
  const clip=clipRanges[index-1];
  if(!videoId || !clip){$('playerHelp').textContent='Check a YouTube video link first.';return;}
  const base='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)
-   +'?start='+clip.start+'&end='+clip.end+'&autoplay=1&controls=1&rel=0&playsinline=1';
+   +'?start='+clip.start+'&end='+clip.end+'&autoplay=1&controls=1&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
  $('clipPlayer').src=base;
  $('editorVideo').src=base;
  $('playerHelp').textContent=clip.label+' · Full continuous clip preview · '+formatTime(clip.start)+' – '+formatTime(clip.end)+'.';
@@ -269,8 +290,8 @@ function selectClip(el, scrollToEditor){
  document.querySelectorAll('.clip').forEach(x=>x.classList.remove('active'));
  el.classList.add('active');currentClip=Number(el.dataset.clip);
  $('activeClipLabel').textContent='CLIP 0'+currentClip;
- $('captionInput').value=['THAT WAS INSANE!','WAIT FOR IT!','NO WAY THAT HAPPENED!','THE BEST MOMENT!'][currentClip-1];
- $('captionDemo').textContent=$('captionInput').value;
+ $('captionDemo').style.display='none';
+ activeCaptionSegments=[]; $('captionList').innerHTML='<div class="caption-line"><span>Generate Auto Captions to show the spoken words on the video.</span><small>Waiting</small></div>';
  playClip(currentClip);
  if(scrollToEditor) $('activeClipLabel').scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -279,8 +300,6 @@ document.querySelectorAll('.clip').forEach(el=>{
  el.querySelector('.preview-clip')?.addEventListener('click',e=>{e.stopPropagation();selectClip(el,false);});
  el.querySelector('.use-clip')?.addEventListener('click',e=>{e.stopPropagation();selectClip(el,true);});
 });
-$('captionInput').addEventListener('input',e=>{$('captionDemo').textContent=e.target.value||'YOUR TEXT';});
-document.querySelectorAll('#styles .choice').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#styles .choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');const c=$('captionDemo');c.style.textShadow='';c.style.fontStyle='normal';c.style.letterSpacing='-0.7px';if(b.dataset.style==='neon')c.style.textShadow='0 0 7px #e879f9,0 0 18px #c026d3';if(b.dataset.style==='clean'){c.style.textShadow='none';c.style.fontWeight='700';c.style.letterSpacing='0'}if(b.dataset.style==='comic'){c.style.textShadow='3px 4px 0 #000, -2px -2px 0 #facc15';c.style.fontStyle='italic';}}));
 document.querySelectorAll('#ratios .choice').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#ratios .choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('canvas').className='canvas'+(b.dataset.ratio==='16:9'?' landscape':b.dataset.ratio==='1:1'?' square':'');}));
 $('fontSize').addEventListener('input',e=>$('captionDemo').style.fontSize=e.target.value+'px');
 
@@ -396,17 +415,18 @@ $('generateCaptions').addEventListener('click',async()=>{
   const clip=clipRanges[currentClip-1];
   const data=await apiPost('/api/captions/transcribe',{videoId,clip:{start:clip.start,end:clip.end},language:$('captionLanguage').value,format:'segments'});
   if(!Array.isArray(data.captions)||!data.captions.length)throw new Error('No caption segments returned by the server.');
+  activeCaptionSegments=data.captions.map(c=>({...c,start:Number(c.start||0),end:Number(c.end ?? (Number(c.start||0)+3))}));
   data.captions.forEach((c,i)=>{
    const row=document.createElement('div');row.className='caption-line';
    const words=document.createElement('span');words.textContent=c.text||'';
    const time=document.createElement('small');time.textContent=(c.start??'')+'s';
    row.append(words,time);list.append(row);
-   if(i===0){$('captionDemo').textContent=c.text||'CAPTION';}
+   if(i===0){$('captionDemo').textContent=c.text||'';$('captionDemo').style.display='block';}
   });
-  status.textContent='Captions generated in detected language: '+(data.language||$('captionLanguage').value)+'.';
+  status.textContent='Captions generated in detected language: '+(data.language||$('captionLanguage').value)+'. CC text is now draggable on the video preview.';startCaptionSync();
  }catch(err){
   status.textContent='Auto captions backend is not connected: '+err.message+'. Add POST /api/captions/transcribe with speech recognition and language detection.';
-  list.innerHTML='<div class="caption-line"><span>Connect the transcription API to show the spoken words here.</span><small>API needed</small></div>';
+  activeCaptionSegments=[];$('captionDemo').style.display='none';list.innerHTML='<div class="caption-line"><span>Connect the transcription API to show the spoken words here.</span><small>API needed</small></div>';
  }
 });
 $('exportVideo').addEventListener('click',async()=>{
@@ -415,7 +435,7 @@ $('exportVideo').addEventListener('click',async()=>{
  $('exportVideo').disabled=true;status.textContent='Preparing export…';
  try{
   const clip=clipRanges[currentClip-1];
-  const data=await apiPost('/api/export',{videoId,clip:{start:clip.start,end:clip.end},resolution:$('exportResolution').value,fps:Number($('exportFps').value),format:$('exportFormat').value,captionAnimation:$('captionAnimation').value,captionStyle:{textColor:$('ccTextColor').value,backgroundColor:$('ccBgColor').value,backgroundOpacity:Number($('ccBgOpacity').value)/100,outlineColor:$('ccOutlineColor').value,font:$('ccFont').value,fontSize:getComputedStyle($('captionDemo')).fontSize,position:{x:Number($('captionDemo').dataset.x||50),y:Number($('captionDemo').dataset.y||50)}},consumeTrialIfEligible:true});
+  const data=await apiPost('/api/export',{videoId,clip:{start:clip.start,end:clip.end},resolution:$('exportResolution').value,fps:Number($('exportFps').value),format:$('exportFormat').value,captionAnimation:$('captionAnimation').value,captionStyle:{textColor:$('ccTextColor').value,backgroundColor:$('ccBgColor').value,backgroundOpacity:Number($('ccBgOpacity').value)/100,outlineColor:$('ccOutlineColor').value,font:$('ccFont').value,fontSize:getComputedStyle($('captionDemo')).fontSize,contrast:1,outlineColor:$('ccOutlineColor').value,position:{x:Number($('captionDemo').dataset.x||50),y:Number($('captionDemo').dataset.y||50)}},consumeTrialIfEligible:true});
   if(data.trialUsed || data.trialRemaining===false){$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}
   if(data.downloadUrl){status.innerHTML='';const a=document.createElement('a');a.href=data.downloadUrl;a.textContent='Download exported video';a.target='_blank';a.rel='noopener';status.append(a);}
   else status.textContent=data.message||'Export job submitted. Check your export queue.';
