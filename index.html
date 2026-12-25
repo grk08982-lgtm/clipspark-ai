@@ -18,8 +18,12 @@
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes pulse{50%{box-shadow:0 0 48px #c084fcaa;transform:scale(1.04)}}
 @media(max-width:650px){.wrap{padding:18px 13px 50px}.top{margin-bottom:38px}.panel{padding:18px}.urlrow{flex-direction:column}.urlrow .btn{padding:15px}.video-preview{grid-template-columns:1fr}.thumb{max-width:100%}.confirm{align-items:flex-start;flex-direction:column}.clipgrid{grid-template-columns:1fr 1fr;gap:9px}.clip{padding:9px}.clipinfo{align-items:flex-start;flex-direction:column;gap:4px}.editgrid{grid-template-columns:1fr}.preview{min-height:240px}.hero h1{letter-spacing:-1.3px}}
 
+.clip-player-wrap{max-width:900px;margin:18px auto;background:#090810;border:1px solid #47385f;border-radius:16px;padding:12px}
+.clip-player{width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius:10px;display:block}
+.player-help{color:var(--muted);font-size:12px;line-height:1.5;margin:9px 3px 2px}
 .clipthumb{cursor:pointer}
 .clip.active .clipthumb{outline:2px solid #a78bfa;outline-offset:2px}
+@media(max-width:650px){.clip-player-wrap{padding:8px}.clip-player{min-height:190px}}
 
 
 .pricing{max-width:900px;margin:54px auto 20px}
@@ -100,7 +104,9 @@
  <div class="clip" data-clip="3"><div class="clipthumb">▶<span class="duration">01:15</span></div><div class="clipinfo"><strong>Clip 03 · Full Clip</strong><small>05:06 – 06:21</small></div><div class="clip-actions"><button class="btn secondary preview-clip">Preview clip</button><button class="btn use-clip">Edit this</button></div></div>
  <div class="clip" data-clip="4"><div class="clipthumb">▶<span class="duration">01:15</span></div><div class="clipinfo"><strong>Clip 04 · Full Clip</strong><small>08:20 – 09:35</small></div><div class="clip-actions"><button class="btn secondary preview-clip">Preview clip</button><button class="btn use-clip">Edit this</button></div></div>
  </div>
-</div>
+ <div class="clip-player-wrap" id="clipPlayerWrap">
+   <div class="player-help" id="playerHelp">Only the selected clip plays in the editor preview below. Choose “Edit this” to customise that clip.</div>
+ </div>
  <div class="editpanel"><div class="edithead"><h3>✦ Edit your clip</h3><span class="pill" id="activeClipLabel">CLIP 01</span></div><div class="editgrid"><div class="preview">
   <div class="canvas" id="canvas">
    <iframe id="editorVideo" title="Selected clip inside editor" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
@@ -184,7 +190,7 @@
   </button>
   <button class="btn secondary" type="button" id="googleSignOut" style="width:100%;margin-top:9px;display:none">Sign out</button>
   <button class="btn secondary" type="button" id="accountClose" style="width:100%;margin-top:9px">Close</button>
-  <div class="export-status" id="accountStatus">Google Login चालू करने के लिए Firebase project की config और Authorized domain सेट करना बाकी है।</div>
+  <div class="export-status" id="accountStatus">Google Login के लिए Continue with Google दबाएँ।</div>
  </div>
 </div>
 
@@ -263,7 +269,7 @@ window.onYouTubeIframeAPIReady=function(){
 })();
 function playClip(index){
  const clip=clipRanges[index-1];
- if(!videoId || !clip)return;
+ if(!videoId || !clip){$('playerHelp').textContent='Check a YouTube video link first.';return;}
  const base='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)
    +'?start='+clip.start+'&end='+clip.end+'&autoplay=1&controls=1&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
  // One player only: loading a new selected clip replaces the previous clip.
@@ -273,12 +279,13 @@ function playClip(index){
  }else{
   $('editorVideo').src=base;
  }
+ $('playerHelp').textContent=clip.label+' · Selected clip only · '+formatTime(clip.start)+' – '+formatTime(clip.end)+'.';
 }
 $('yesBtn').addEventListener('click',()=>{
  $('yesBtn').disabled=true;$('scanSection').classList.remove('hidden');$('results').classList.add('hidden');$('scanBox').classList.remove('hidden');
  $('scanSection').scrollIntoView({behavior:'smooth',block:'start'});
  let p=0;const labels=['Preparing YouTube preview…','Setting up four sample time ranges…','Loading the clip player…','Getting your preview workspace ready…'];
- const timer=setInterval(()=>{p+=20;$('bar').style.width=p+'%';$('percent').textContent=p+'%';$('scanText').textContent=labels[Math.min(3,Math.floor((p-1)/30))];if(p>=100){clearInterval(timer);$('scanHeading').textContent='Your preview workspace is ready!';$('scanText').textContent='Select any of the four sample time ranges to play it.';$('results').classList.remove('hidden');$('yesBtn').disabled=false;playClip(1);setTimeout(()=>$('activeClipLabel').scrollIntoView({behavior:'smooth',block:'center'}),300);}},180);
+ const timer=setInterval(()=>{p+=20;$('bar').style.width=p+'%';$('percent').textContent=p+'%';$('scanText').textContent=labels[Math.min(3,Math.floor((p-1)/30))];if(p>=100){clearInterval(timer);$('scanHeading').textContent='Your preview workspace is ready!';$('scanText').textContent='Select any of the four sample time ranges to play it.';$('results').classList.remove('hidden');$('yesBtn').disabled=false;playClip(1);setTimeout(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}),300);}},180);
 });
 function selectClip(el, scrollToEditor){
  document.querySelectorAll('.clip').forEach(x=>x.classList.remove('active'));
@@ -362,37 +369,45 @@ refreshTrialStatus();
 $('accountOpen').addEventListener('click',()=>$('accountModal').classList.add('open'));
 $('accountClose').addEventListener('click',()=>$('accountModal').classList.remove('open'));
 $('accountModal').addEventListener('click',e=>{if(e.target===$('accountModal'))$('accountModal').classList.remove('open');});
-// Firebase Google Authentication setup. Replace these placeholders with your Firebase Web App config.
+// Firebase Google Authentication setup — ClipSpark AI Firebase Web App.
 const firebaseConfig = {
- apiKey: "YOUR_FIREBASE_WEB_API_KEY",
- authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
- projectId: "YOUR_PROJECT_ID",
- appId: "YOUR_FIREBASE_APP_ID"
+ apiKey: "AIzaSyDNlkMEVjM3--jQN0neHXlHt8t6nm9SFBU",
+ authDomain: "clipspark-ai-26b4e.firebaseapp.com",
+ projectId: "clipspark-ai-26b4e",
+ storageBucket: "clipspark-ai-26b4e.firebasestorage.app",
+ messagingSenderId: "635919127563",
+ appId: "1:635919127563:web:d85fd14b6a629ad439e30e"
 };
 let firebaseAuth=null;
-const firebaseConfigured=Object.values(firebaseConfig).every(v=>v && !String(v).startsWith('YOUR_'));
-if(firebaseConfigured && window.firebase){
- try{
-  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-  firebaseAuth=firebase.auth();
-  firebaseAuth.onAuthStateChanged(async user=>{
-   if(!user)return;
-   $('accountOpen').textContent=user.displayName||'My Account';
-   $('accountStatus').textContent='Google से लॉगिन सफल: '+user.email;
-   $('googleSignIn').style.display='none';$('googleSignOut').style.display='block';
-   try{
-    const token=await user.getIdToken();
-    const r=await fetch(API_BASE+'/api/auth/session',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}});
-    if(r.ok){const d=await r.json();if(d.trialUsed){$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}}
-    else $('accountStatus').textContent+=' · Trial sync के लिए backend setup बाकी है।';
-   }catch(e){$('accountStatus').textContent+=' · Trial sync backend से कनेक्ट नहीं हुआ।';}
-  });
- }catch(e){$('accountStatus').textContent='Firebase setup error: '+e.message;}
-}
+try{
+ if(!window.firebase)throw new Error('Firebase SDK load नहीं हुआ। इंटरनेट कनेक्शन जाँचें।');
+ if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+ firebaseAuth=firebase.auth();
+ firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+ firebaseAuth.getRedirectResult().catch(e=>{
+  if(e && e.code && e.code!=='auth/no-auth-event')$('accountStatus').textContent='Google Login error: '+(e.message||e.code);
+ });
+ firebaseAuth.onAuthStateChanged(async user=>{
+  if(!user)return;
+  $('accountOpen').textContent=user.displayName||'My Account';
+  $('accountStatus').textContent='Google से लॉगिन सफल: '+(user.email||'');
+  $('googleSignIn').style.display='none';$('googleSignOut').style.display='block';
+  try{
+   const token=await user.getIdToken();
+   const r=await fetch(API_BASE+'/api/auth/session',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}});
+   if(r.ok){const d=await r.json();if(d.trialUsed){$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}}
+   else $('accountStatus').textContent+=' · Trial sync के लिए backend setup बाकी है।';
+  }catch(e){$('accountStatus').textContent+=' · Trial sync backend से कनेक्ट नहीं हुआ।';}
+ });
+}catch(e){$('accountStatus').textContent='Firebase setup error: '+e.message;}
 $('googleSignIn').addEventListener('click',async()=>{
- if(!firebaseAuth){$('accountStatus').textContent='Google Login अभी configure नहीं है। Firebase Console से Web App config भरें और Authentication में Google provider Enable करें।';return;}
- try{const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await firebaseAuth.signInWithPopup(provider);}
- catch(e){$('accountStatus').textContent='Google Login error: '+e.message;}
+ if(!firebaseAuth){$('accountStatus').textContent='Firebase शुरू नहीं हो पाया। पेज रीफ्रेश करके दोबारा कोशिश करें।';return;}
+ try{
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  $('accountStatus').textContent='Google sign-in पर भेजा जा रहा है…';
+  await firebaseAuth.signInWithRedirect(provider);
+ }catch(e){$('accountStatus').textContent='Google Login error: '+(e.message||e.code);}
 });
 $('googleSignOut').addEventListener('click',async()=>{
  if(firebaseAuth)await firebaseAuth.signOut();
