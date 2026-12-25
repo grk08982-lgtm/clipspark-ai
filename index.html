@@ -223,16 +223,24 @@ $('checkBtn').addEventListener('click',async()=>{
  if(!id){$('status').textContent='Please enter a valid YouTube video URL.';return}
  $('checkBtn').disabled=true;$('status').textContent='Checking video…';
  try{
-  const checked=await apiPost('/api/check-video',{url:'https://www.youtube.com/watch?v='+id});
-  if(!checked.success || checked.videoId!==id)throw new Error('Backend could not verify this video URL.');
+  const checked=await apiPost('/api/check-video',{url:raw});
+  // Support both response shapes: top-level videoId and nested video.videoId.
+  const returnedVideoId=checked?.videoId || checked?.video?.videoId || '';
+  if(!checked?.success) {
+   throw new Error(checked?.message || 'Backend could not verify this video URL.');
+  }
+  if(returnedVideoId && returnedVideoId!==id) {
+   throw new Error('Backend returned a different video ID. Please try the link again.');
+  }
+  if(!returnedVideoId) {
+   throw new Error('Backend response is missing videoId. Check that the latest server.js is deployed on Render.');
+  }
   videoId=id;
-  $('thumb').src='https://img.youtube.com/vi/'+id+'/hqdefault.jpg';
-  $('videoTitle').textContent='YouTube video · '+id;$('videoMeta').textContent='Video URL verified by ClipSpark AI backend';
+  const videoInfo=checked.video || {};
+  $('thumb').src=videoInfo.thumbnail || ('https://img.youtube.com/vi/'+id+'/hqdefault.jpg');
+  $('videoTitle').textContent=videoInfo.title || 'YouTube video · '+id;
+  $('videoMeta').textContent=videoInfo.author ? 'By '+videoInfo.author+' · YouTube' : 'Video URL verified by ClipSpark AI backend';
   $('videoCard').classList.remove('hidden');
-  try{
-   const r=await fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+'&format=json');
-   if(r.ok){const d=await r.json();$('videoTitle').textContent=d.title;$('videoMeta').textContent='By '+d.author_name+' · YouTube';}
-  }catch(e){$('videoMeta').textContent='Backend verified the link · title lookup may be unavailable';}
   $('status').textContent='';
   $('videoCard').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){
