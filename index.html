@@ -130,6 +130,13 @@
    <div><label for="captionLanguage">Spoken language</label><select id="captionLanguage"><option value="auto">Auto detect language</option><option value="en">English</option><option value="hi">Hindi</option><option value="gu">Gujarati</option><option value="mr">Marathi</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="bn">Bengali</option><option value="pa">Punjabi</option><option value="es">Spanish</option><option value="fr">French</option><option value="ar">Arabic</option></select></div>
    <div><label for="captionAnimation">Caption animation</label><select id="captionAnimation"><option value="pop">Pop-up</option><option value="bounce">Bounce</option><option value="fade">Fade in</option><option value="type">Typewriter</option><option value="none">No animation</option></select></div>
   </div>
+  <div class="field-row caption-design-controls">
+   <div><label for="ccTextColor">Caption text color</label><input type="color" id="ccTextColor" value="#ffffff"></div>
+   <div><label for="ccBgColor">Caption background</label><input type="color" id="ccBgColor" value="#17112b"></div>
+   <div><label for="ccOutlineColor">Text outline / shadow</label><input type="color" id="ccOutlineColor" value="#000000"></div>
+   <div><label for="ccFont">Caption font</label><select id="ccFont"><option value="bold">Bold</option><option value="clean">Clean</option><option value="comic">Comic</option><option value="rounded">Rounded</option></select></div>
+  </div>
+  <div><label for="ccBgOpacity">Background transparency</label><input type="range" id="ccBgOpacity" min="0" max="100" value="35"></div>
   <div class="caption-toolbar">
    <button type="button" id="generateCaptions">Generate Auto Captions</button>
    <button type="button" id="applyCaptionStyle">Preview Animation</button>
@@ -277,6 +284,24 @@ document.querySelectorAll('#styles .choice').forEach(b=>b.addEventListener('clic
 document.querySelectorAll('#ratios .choice').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#ratios .choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('canvas').className='canvas'+(b.dataset.ratio==='16:9'?' landscape':b.dataset.ratio==='1:1'?' square':'');}));
 $('fontSize').addEventListener('input',e=>$('captionDemo').style.fontSize=e.target.value+'px');
 
+// Live styling controls for the auto-caption preview.
+(function setupAutoCaptionDesign(){
+ const el=$('captionDemo');
+ const hexToRgba=(hex,alpha)=>{const v=hex.replace('#','');const n=parseInt(v,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${alpha})`;};
+ const apply=()=>{
+  el.style.color=$('ccTextColor').value;
+  el.style.backgroundColor=hexToRgba($('ccBgColor').value,Number($('ccBgOpacity').value)/100);
+  const shadow=$('ccOutlineColor').value;
+  el.style.textShadow=`2px 2px 0 ${shadow}, -1px -1px 0 ${shadow}, 1px -1px 0 ${shadow}, -1px 1px 0 ${shadow}`;
+  const font=$('ccFont').value;
+  el.style.fontFamily=font==='comic'?'Trebuchet MS, cursive':font==='clean'?'Arial, sans-serif':font==='rounded'?'Arial Rounded MT Bold, Trebuchet MS, sans-serif':'Arial Black, Arial, sans-serif';
+  el.style.fontWeight=font==='clean'?'700':'900';
+ };
+ ['ccTextColor','ccBgColor','ccOutlineColor','ccBgOpacity','ccFont'].forEach(id=>$(id).addEventListener('input',apply));
+ $('ccFont').addEventListener('change',apply);
+ apply();
+})();
+
 // Drag caption text anywhere within the video canvas (mouse + touch).
 (function enableCaptionDrag(){
  const canvas=$('canvas'), caption=$('captionDemo');
@@ -305,14 +330,14 @@ $('fontSize').addEventListener('input',e=>$('captionDemo').style.fontSize=e.targ
 // Backend endpoints. Configure these routes on your server before publishing.
 const API_BASE = 'https://clipspark-ai-backend.onrender.com';
 async function apiPost(path, payload){
- const response=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ const response=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify(payload)});
  let data={};try{data=await response.json();}catch(e){}
  if(!response.ok)throw new Error(data.message||('Request failed ('+response.status+')'));
  return data;
 }
 async function refreshTrialStatus(){
  try{
-  const r=await fetch(API_BASE+'/api/trial/status',{});
+  const r=await fetch(API_BASE+'/api/trial/status',{credentials:'include'});
   if(!r.ok)return;
   const d=await r.json();
   if(d.trialUsed){$('accountOpen').textContent='Account';$('accountOpen').disabled=false;$('accountOpen').title='Free trial already used';$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}
@@ -342,7 +367,7 @@ if(firebaseConfigured && window.firebase){
    $('googleSignIn').style.display='none';$('googleSignOut').style.display='block';
    try{
     const token=await user.getIdToken();
-    const r=await fetch(API_BASE+'/api/auth/session',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}});
+    const r=await fetch(API_BASE+'/api/auth/session',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},credentials:'include'});
     if(r.ok){const d=await r.json();if(d.trialUsed){$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}}
     else $('accountStatus').textContent+=' · Trial sync के लिए backend setup बाकी है।';
    }catch(e){$('accountStatus').textContent+=' · Trial sync backend से कनेक्ट नहीं हुआ।';}
@@ -390,7 +415,7 @@ $('exportVideo').addEventListener('click',async()=>{
  $('exportVideo').disabled=true;status.textContent='Preparing export…';
  try{
   const clip=clipRanges[currentClip-1];
-  const data=await apiPost('/api/export',{videoId,clip:{start:clip.start,end:clip.end},resolution:$('exportResolution').value,fps:Number($('exportFps').value),format:$('exportFormat').value,captionAnimation:$('captionAnimation').value,consumeTrialIfEligible:true});
+  const data=await apiPost('/api/export',{videoId,clip:{start:clip.start,end:clip.end},resolution:$('exportResolution').value,fps:Number($('exportFps').value),format:$('exportFormat').value,captionAnimation:$('captionAnimation').value,captionStyle:{textColor:$('ccTextColor').value,backgroundColor:$('ccBgColor').value,backgroundOpacity:Number($('ccBgOpacity').value)/100,outlineColor:$('ccOutlineColor').value,font:$('ccFont').value,fontSize:getComputedStyle($('captionDemo')).fontSize,position:{x:Number($('captionDemo').dataset.x||50),y:Number($('captionDemo').dataset.y||50)}},consumeTrialIfEligible:true});
   if(data.trialUsed || data.trialRemaining===false){$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}
   if(data.downloadUrl){status.innerHTML='';const a=document.createElement('a');a.href=data.downloadUrl;a.textContent='Download exported video';a.target='_blank';a.rel='noopener';status.append(a);}
   else status.textContent=data.message||'Export job submitted. Check your export queue.';
