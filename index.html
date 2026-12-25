@@ -105,10 +105,7 @@
  <div class="clip" data-clip="4"><div class="clipthumb">▶<span class="duration">01:15</span></div><div class="clipinfo"><strong>Clip 04 · Full Clip</strong><small>08:20 – 09:35</small></div><div class="clip-actions"><button class="btn secondary preview-clip">Preview clip</button><button class="btn use-clip">Edit this</button></div></div>
  </div>
  <div class="clip-player-wrap" id="clipPlayerWrap">
-   <iframe class="clip-player" id="clipPlayer" title="Selected YouTube clip preview"
-     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-     allowfullscreen></iframe>
-   <div class="player-help" id="playerHelp">Each card previews one complete continuous segment of 60 seconds or longer. Choose “Edit this” to customise that same clip.</div>
+   <div class="player-help" id="playerHelp">Only the selected clip plays in the editor preview below. Choose “Edit this” to customise that clip.</div>
  </div>
  <div class="editpanel"><div class="edithead"><h3>✦ Edit your clip</h3><span class="pill" id="activeClipLabel">CLIP 01</span></div><div class="editgrid"><div class="preview">
   <div class="canvas" id="canvas">
@@ -238,7 +235,7 @@ $('checkBtn').addEventListener('click',async()=>{
   $('checkBtn').disabled=false;
  }
 });
-$('noBtn').addEventListener('click',()=>{$('videoCard').classList.add('hidden');$('clipPlayer').src='';$('status').textContent='No problem — paste the correct video link.';$('ytUrl').focus();});
+$('noBtn').addEventListener('click',()=>{$('videoCard').classList.add('hidden');$('editorVideo').src=''; if(ccPlayer && ccPlayer.stopVideo){try{ccPlayer.stopVideo();}catch(e){}}$('status').textContent='No problem — paste the correct video link.';$('ytUrl').focus();});
 const clipRanges = [
  {start:12,end:82,label:'CLIP 01'},
  {start:138,end:213,label:'CLIP 02'},
@@ -258,7 +255,7 @@ function startCaptionSync(){
   let t=0;try{t=ccPlayer.getCurrentTime();}catch(e){return;}
   const seg=activeCaptionSegments.find(c=>t>=c.start&&t<c.end);
   const overlay=$('captionDemo');
-  if(seg){overlay.textContent=seg.text||'';overlay.style.display='block';}
+  if(seg){overlay.textContent=seg.text||'';overlay.style.display='block';overlay.style.pointerEvents='auto';}
   else overlay.style.display='none';
  },100);
 }
@@ -275,11 +272,14 @@ function playClip(index){
  if(!videoId || !clip){$('playerHelp').textContent='Check a YouTube video link first.';return;}
  const base='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)
    +'?start='+clip.start+'&end='+clip.end+'&autoplay=1&controls=1&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
- $('clipPlayer').src=base;
+ // One player only: loading a new selected clip replaces the previous clip.
  if(ccPlayerReady && ccPlayer && typeof ccPlayer.loadVideoById==='function'){
-  try{ccPlayer.loadVideoById({videoId:videoId,startSeconds:clip.start,endSeconds:clip.end});}catch(e){$('editorVideo').src=base;}
- }else{$('editorVideo').src=base;}
- $('playerHelp').textContent=clip.label+' · Full continuous clip preview · '+formatTime(clip.start)+' – '+formatTime(clip.end)+'.';
+  try{ccPlayer.loadVideoById({videoId:videoId,startSeconds:clip.start,endSeconds:clip.end});}
+  catch(e){$('editorVideo').src=base;}
+ }else{
+  $('editorVideo').src=base;
+ }
+ $('playerHelp').textContent=clip.label+' · Selected clip only · '+formatTime(clip.start)+' – '+formatTime(clip.end)+'.';
 }
 $('yesBtn').addEventListener('click',()=>{
  $('yesBtn').disabled=true;$('scanSection').classList.remove('hidden');$('results').classList.add('hidden');$('scanBox').classList.remove('hidden');
@@ -292,7 +292,7 @@ function selectClip(el, scrollToEditor){
  el.classList.add('active');currentClip=Number(el.dataset.clip);
  $('activeClipLabel').textContent='CLIP 0'+currentClip;
  activeCaptionSegments=[];
- $('captionDemo').textContent='';$('captionDemo').style.display='none';
+ $('captionDemo').textContent='';$('captionDemo').style.display='none';$('captionDemo').dataset.x='50';$('captionDemo').dataset.y='50';$('captionDemo').style.left='50%';$('captionDemo').style.top='50%';
  $('captionList').innerHTML='<div class="caption-line"><span>Generate Auto Captions to show the spoken words on this video.</span><small>Waiting</small></div>';
  playClip(currentClip);
  if(scrollToEditor) $('activeClipLabel').scrollIntoView({behavior:'smooth',block:'center'});
@@ -429,7 +429,7 @@ $('generateCaptions').addEventListener('click',async()=>{
    const time=document.createElement('small');time.textContent=(c.start??'')+'s';
    row.append(words,time);list.append(row);
   });
-  status.textContent='Captions generated in detected language: '+(data.language||$('captionLanguage').value)+'. CC text is now draggable on the video preview.';
+  status.textContent='Captions generated in detected language: '+(data.language||$('captionLanguage').value)+'. CC text is now draggable on the video preview. Drag it directly on the selected clip.';
   startCaptionSync();
  }catch(err){
   activeCaptionSegments=[];$('captionDemo').style.display='none';
