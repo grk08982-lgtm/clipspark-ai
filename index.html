@@ -51,7 +51,7 @@
 
 
 .top-actions{display:flex;align-items:center;gap:9px}.trial-tag{color:#bbf7d0;border-color:#286345;background:#10251a}
-.account-open{padding:7px 10px!important;font-size:11px;display:flex;align-items:center;gap:7px;max-width:190px;white-space:normal;text-align:left}.account-open .account-avatar{width:28px;height:28px;flex:0 0 28px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#8b5cf6,#d946ef);display:grid;place-items:center;color:#fff;font-size:11px;font-weight:900}.account-open .account-name{display:block;line-height:1.2;overflow-wrap:anywhere;font-weight:800}.account-open.logged-in{border-color:#66508b;background:#211a2e}
+.account-open{padding:7px 10px!important;font-size:11px;display:flex;align-items:center;gap:7px;max-width:190px;white-space:normal;text-align:left}.account-open .account-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#8b5cf6,#d946ef);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:900;border:1px solid #8b5cf6}.account-open .account-name{display:block;line-height:1.2;overflow-wrap:anywhere;font-weight:800}.account-open.logged-in{max-width:210px}.account-profile{display:flex;align-items:center;gap:13px;padding:13px;background:#1b1722;border:1px solid #40364f;border-radius:12px;margin:14px 0}.account-profile img{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#292033}.account-profile .profile-name{font-weight:800;font-size:15px;overflow-wrap:anywhere}.account-profile .profile-email{font-size:12px;color:#c4b5fd;overflow-wrap:anywhere;margin-top:4px}.account-open.logged-in{border-color:#66508b;background:#211a2e}
 .feature-panel{max-width:900px;margin:18px auto;background:#101010;border:1px solid #303030;border-radius:18px;padding:20px}
 .feature-panel h3{margin:0 0 8px;font-size:18px}
 .feature-sub{color:var(--muted);font-size:12px;line-height:1.6;margin:0 0 15px}
@@ -184,11 +184,16 @@
 <div class="modal-backdrop" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
  <div class="account-modal">
   <h3 id="accountTitle">Welcome to ClipSpark AI</h3>
-  <p>अपने Google अकाउंट से सुरक्षित तरीके से लॉगिन करें। आपका Free Trial आपके अकाउंट से जुड़ा रहेगा।</p>
+  <p id="accountIntro">अपने Google अकाउंट से सुरक्षित तरीके से लॉगिन करें। आपका Free Trial आपके अकाउंट से जुड़ा रहेगा।</p>
+  <div class="account-profile" id="accountProfile" style="display:none">
+   <img id="profilePhoto" alt="Google profile photo" src="" style="display:none">
+   <span class="account-avatar" id="profileFallback">G</span>
+   <div><div class="profile-name" id="profileFullName"></div><div class="profile-email" id="profileEmail"></div></div>
+  </div>
   <button class="btn" type="button" id="googleSignIn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#222;border:1px solid #ddd">
    <span style="font-weight:900;font-size:17px">G</span> Continue with Google
   </button>
-  <button class="btn secondary" type="button" id="googleSignOut" style="width:100%;margin-top:9px;display:none">Sign out</button>
+  <button class="btn secondary" type="button" id="googleSignOut" style="width:100%;margin-top:9px;display:none">Logout</button>
   <button class="btn secondary" type="button" id="accountClose" style="width:100%;margin-top:9px">Close</button>
   <div class="export-status" id="accountStatus">Google Login के लिए Continue with Google दबाएँ।</div>
  </div>
@@ -381,16 +386,28 @@ const firebaseConfig = {
 let firebaseAuth=null;
 function setAccountHeader(user){
  const avatar=$('accountAvatar'),name=$('accountName'),button=$('accountOpen');
+ const profile=$('accountProfile'),photo=$('profilePhoto'),fallback=$('profileFallback');
  if(user){
-  const fullName=(user.displayName||user.email||'My Account').trim();
+  const fullName=(user.displayName||'Google User').trim();
+  const email=user.email||'';
   name.textContent=fullName;
   button.classList.add('logged-in');
-  button.title=fullName+(user.email?' · '+user.email:'');
-  if(user.photoURL){avatar.textContent='';avatar.style.backgroundImage='none';avatar.style.backgroundColor='transparent';avatar.innerHTML='';avatar.style.background='transparent';avatar.style.backgroundImage='none';avatar.style.overflow='hidden';avatar.style.padding='0';avatar.style.display='block';avatar.style.backgroundImage='url("'+user.photoURL.replace(/["\\]/g,'')+'")';avatar.style.backgroundSize='cover';avatar.style.backgroundPosition='center';}
-  else {avatar.style.cssText='';avatar.className='account-avatar';avatar.textContent=fullName.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();}
+  button.title=fullName+(email?' · '+email:'');
+  if(user.photoURL){
+   avatar.textContent='';avatar.style.backgroundImage='url("'+user.photoURL.replace(/["\\]/g,'')+'")';avatar.style.backgroundSize='cover';avatar.style.backgroundPosition='center';avatar.style.backgroundColor='transparent';
+   photo.src=user.photoURL;photo.style.display='block';fallback.style.display='none';
+  }else{
+   const initials=fullName.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'G';
+   avatar.style.backgroundImage='';avatar.textContent=initials;photo.style.display='none';fallback.style.display='grid';fallback.textContent=initials;
+  }
+  $('profileFullName').textContent=fullName;$('profileEmail').textContent=email;
+  profile.style.display='flex';$('accountIntro').textContent='तुम्हारा Google अकाउंट ClipSpark AI में लॉगिन है।';
+  $('googleSignIn').style.display='none';$('googleSignOut').style.display='block';
  }else{
   name.textContent='Login with Google';button.classList.remove('logged-in');button.title='Login with Google';
-  avatar.style.cssText='';avatar.className='account-avatar';avatar.textContent='G';
+  avatar.style.backgroundImage='';avatar.textContent='G';
+  profile.style.display='none';photo.removeAttribute('src');$('accountIntro').textContent='अपने Google अकाउंट से सुरक्षित तरीके से लॉगिन करें। आपका Free Trial आपके अकाउंट से जुड़ा रहेगा।';
+  $('googleSignIn').style.display='flex';$('googleSignOut').style.display='none';
  }
 }
 try{
@@ -402,8 +419,8 @@ try{
   if(e && e.code && e.code!=='auth/no-auth-event')$('accountStatus').textContent='Google Login error: '+(e.message||e.code);
  });
  firebaseAuth.onAuthStateChanged(async user=>{
-  if(!user)return;
   setAccountHeader(user);
+  if(!user){$('accountStatus').textContent='Google Login के लिए Continue with Google दबाएँ।';return;}
   $('accountStatus').textContent='Google से लॉगिन सफल: '+(user.email||'');
   $('googleSignIn').style.display='none';$('googleSignOut').style.display='block';
   try{
@@ -424,8 +441,8 @@ $('googleSignIn').addEventListener('click',async()=>{
  }catch(e){$('accountStatus').textContent='Google Login error: '+(e.message||e.code);}
 });
 $('googleSignOut').addEventListener('click',async()=>{
- if(firebaseAuth)await firebaseAuth.signOut();
- $('googleSignIn').style.display='block';$('googleSignOut').style.display='none';setAccountHeader(null);$('accountStatus').textContent='आप लॉगआउट हो गए हैं।';
+ try{if(firebaseAuth)await firebaseAuth.signOut();setAccountHeader(null);$('accountStatus').textContent='आप लॉगआउट हो गए हैं।';$('accountModal').classList.remove('open');}
+ catch(e){$('accountStatus').textContent='Logout error: '+(e.message||e.code);}
 });
 $('applyCaptionStyle').addEventListener('click',()=>{
  const el=$('captionDemo');el.classList.remove('anim-pop','anim-bounce','anim-fade','anim-type');
