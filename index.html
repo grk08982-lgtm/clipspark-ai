@@ -92,15 +92,15 @@
 <body>
 <div class="wrap">
 <header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="white"/></svg></div>ClipSpark <span class="gradient">AI</span></div><div class="top-actions"><div class="tag trial-tag">✦ FIRST FREE TRIAL</div><button class="btn secondary account-open" id="accountOpen" type="button" aria-expanded="false"><span class="account-avatar" id="accountAvatar" aria-hidden="true">G</span><span class="account-name" id="accountName">Login with Google</span></button><div class="account-menu" id="accountMenu" aria-hidden="true"><div class="account-menu-profile"><img class="account-menu-photo" id="menuProfilePhoto" alt="Google profile" src="" style="display:none"><span class="account-menu-photo" id="menuProfileFallback" style="display:grid;place-items:center;color:white;font-weight:900">G</span><div><div class="account-menu-name" id="menuProfileName">Google Account</div><div class="account-menu-email" id="menuProfileEmail"></div></div></div><button class="btn secondary" type="button" id="menuLogout">Logout</button></div></div></header>
-<section class="hero"><div class="eyebrow">TURN LONG VIDEOS INTO VIRAL SHORTS</div><h1>Make every moment <span class="gradient">count.</span></h1><p>Paste your YouTube video link and create four separate short-form clip previews.</p></section>
+<section class="hero"><div class="eyebrow">TURN LONG VIDEOS INTO VIRAL SHORTS</div><h1>Make every moment <span class="gradient">count.</span></h1><p>Upload a video you are allowed to edit, find notable moments with AI, and export short clips.</p></section>
 <section class="feature-panel" id="uploadPanel">
  <h3>✦ Upload Video · AI Clip Cutting</h3>
- <p class="feature-sub">Upload a video file that you own or have permission to edit. You can preview it here; server-side AI analysis and MP4 cutting will be connected in the next backend update.</p>
+ <p class="feature-sub">Upload an MP4, MOV, WebM or MKV video that you own or have permission to edit. ClipSpark will analyze it and prepare downloadable clips.</p>
  <label for="sourceVideo">Choose video file</label>
  <input id="sourceVideo" type="file" accept="video/*">
  <div id="uploadFileInfo" class="export-status">No video selected.</div>
  <video id="localVideoPreview" controls playsinline class="clip-player hidden" style="margin-top:12px"></video>
- <button class="btn" id="prepareUploadBtn" type="button" disabled style="padding:13px 18px;margin-top:12px">Continue to AI Clip Cutting →</button>
+ <button class="btn" id="prepareUploadBtn" type="button" disabled style="padding:13px 18px;margin-top:12px">Upload & Find AI Clips →</button>
  <div id="uploadStatus" class="export-status" aria-live="polite"></div>
 </section>
 <section class="panel" id="inputPanel"><label class="label" for="ytUrl">YouTube video URL</label><div class="urlrow"><input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off"><button class="btn" id="checkBtn">Check Video&nbsp; →</button></div><div class="hint">Paste a public YouTube video link to preview it before creating clips.</div><div class="status" id="status"></div></section>
@@ -157,14 +157,14 @@
  </section>
  <section class="feature-panel" id="exportPanel">
   <h3>⬇ Export Video</h3>
-  <p class="feature-sub">Choose quality and frame rate. The final MP4 render needs a server-side video export service; YouTube's embedded player cannot be directly downloaded or re-encoded by this page.</p>
+  <p class="feature-sub">Choose MP4 or WebM and export the selected section of your uploaded video. YouTube previews cannot be exported directly.</p>
   <div class="export-grid">
-   <div><label for="exportResolution">Resolution</label><select id="exportResolution"><option value="720p">720p HD</option><option value="1080p" selected>1080p Full HD</option><option value="1440p">2K / 1440p</option><option value="2160p">4K / 2160p</option><option value="source">Source quality</option></select></div>
-   <div><label for="exportFps">Frame rate (FPS)</label><select id="exportFps"><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="50">50 FPS</option><option value="60">60 FPS</option></select></div>
+   <div><label for="exportResolution (source video settings are retained)">Resolution (source video settings are retained)</label><select id="exportResolution (source video settings are retained)"><option value="720p">720p HD</option><option value="1080p" selected>1080p Full HD</option><option value="1440p">2K / 1440p</option><option value="2160p">4K / 2160p</option><option value="source">Source quality</option></select></div>
+   <div><label for="exportFps">Frame rate (not used by current export backend)</label><select id="exportFps"><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="50">50 FPS</option><option value="60">60 FPS</option></select></div>
    <div><label for="exportFormat">Format</label><select id="exportFormat"><option value="mp4" selected>MP4</option><option value="webm">WebM</option></select></div>
   </div>
   <button class="btn" type="button" id="exportVideo">Export Selected Clip</button>
-  <div class="export-status" id="exportStatus">Export is not connected yet. Connect the video-rendering backend to enable MP4 downloads.</div>
+  <div class="export-status" id="exportStatus">Upload a video and select an AI-detected clip to export.</div>
  </section>
  </div>
 </section>
@@ -191,7 +191,7 @@
    <button class="btn" type="button" onclick="alert('Payment checkout is not connected yet. Connect your payment gateway to activate this package.')">Get 500 Shots</button>
   </article>
  </div>
- <div class="notice"><strong>Important:</strong> AI analysis can suggest moments and timestamps. It does not yet create downloadable MP4 clips, deduct shot credits, or process payments. Review all suggested timestamps before use.</div>
+ <div class="notice"><strong>Important:</strong> AI analysis and MP4/WebM clip export work for uploaded videos. YouTube links are preview-only. Review suggested timestamps before exporting. Payments and shot-credit deductions are not connected.</div>
 </section>
 
 <div class="footer">CLIPSPARK AI · CREATE SOMETHING AMAZING</div>
@@ -214,37 +214,11 @@
  </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
-/* Local video selection and preview. Actual AI processing/MP4 cutting requires
-   the matching server upload + FFmpeg routes; this UI does not fake that work. */
-(function setupLocalVideoUpload(){
- const input=$('sourceVideo'), preview=$('localVideoPreview'), info=$('uploadFileInfo');
- const button=$('prepareUploadBtn'), status=$('uploadStatus');
- let previewUrl='';
- input.addEventListener('change',()=>{
-  const file=input.files && input.files[0];
-  status.textContent='';
-  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}
-  preview.pause();preview.removeAttribute('src');preview.load();preview.classList.add('hidden');
-  button.disabled=true;
-  if(!file){info.textContent='No video selected.';return;}
-  if(!file.type.startsWith('video/')){input.value='';info.textContent='Please choose a valid video file.';return;}
-  info.textContent=file.name+' · '+(file.size/1024/1024).toFixed(1)+' MB';
-  previewUrl=URL.createObjectURL(file);preview.src=previewUrl;preview.classList.remove('hidden');
-  button.disabled=false;
-  status.textContent='Video is ready for local preview. Server-side AI analysis and MP4 cutting are not connected yet.';
- });
- button.addEventListener('click',()=>{
-  if(!input.files || !input.files[0])return;
-  status.textContent='Video selected. Next step: connect the backend upload, AI analysis and FFmpeg clip-rendering routes.';
- });
- window.addEventListener('beforeunload',()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);});
-})();
-</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let videoId='',currentClip=1;
+let videoId='',uploadedVideoId='',currentClip=1;
 function getId(raw){
  try{
   const u=new URL(raw);
@@ -323,17 +297,22 @@ window.onYouTubeIframeAPIReady=function(){
 })();
 function playClip(index){
  const clip=clipRanges[index-1];
- if(!videoId || !clip){$('playerHelp').textContent='Check a YouTube video link first.';return;}
+ if(!clip)return;
+ if(uploadedVideoId){
+  const player=$('localVideoPreview');
+  player.currentTime=clip.start;
+  player.play().catch(()=>{});
+  $('playerHelp').textContent=clip.label+' · Uploaded video · '+formatTime(clip.start)+' – '+formatTime(clip.end)+'.';
+  return;
+ }
+ if(!videoId){$('playerHelp').textContent='Upload a video to preview and export AI clips.';return;}
  const base='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)
    +'?start='+clip.start+'&end='+clip.end+'&autoplay=1&controls=1&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
- // One player only: loading a new selected clip replaces the previous clip.
  if(ccPlayerReady && ccPlayer && typeof ccPlayer.loadVideoById==='function'){
   try{ccPlayer.loadVideoById({videoId:videoId,startSeconds:clip.start,endSeconds:clip.end});}
   catch(e){$('editorVideo').src=base;}
- }else{
-  $('editorVideo').src=base;
- }
- $('playerHelp').textContent=clip.label+' · Selected clip only · '+formatTime(clip.start)+' – '+formatTime(clip.end)+'.';
+ }else{$('editorVideo').src=base;}
+ $('playerHelp').textContent=clip.label+' · YouTube preview only · '+formatTime(clip.start)+' – '+formatTime(clip.end)+'.';
 }
 function updateClipScenePreviews(){
  document.querySelectorAll('.clip').forEach((card,i)=>{
@@ -370,35 +349,14 @@ function renderAnalyzedClips(events){
  }).join('');
  $('activeClipLabel').textContent=clipRanges.length?'CLIP 01':'NO CLIPS';
 }
-$('yesBtn').addEventListener('click',async()=>{
- $('yesBtn').disabled=true;
+$('yesBtn').addEventListener('click',()=>{
  $('scanSection').classList.remove('hidden');
  $('results').classList.add('hidden');
  $('scanBox').classList.remove('hidden');
- $('bar').style.width='12%';$('percent').textContent='12%';
- $('scanHeading').textContent='AI is analysing your video…';
- $('scanText').textContent='Sending the public video link to Gemini for scene analysis…';
- $('scanSection').scrollIntoView({behavior:'smooth',block:'start'});
- try{
-  const result=await apiPost('/api/analyze-video',{url:$('ytUrl').value.trim()});
-  if(!result.success) throw new Error(result.message || 'AI analysis failed.');
-  const events=Array.isArray(result.analysis?.events)?result.analysis.events:[];
-  if(!events.length) throw new Error('AI को कोई भरोसेमंद क्लिप मोमेंट नहीं मिला। दूसरी अनुमति-प्राप्त सार्वजनिक वीडियो से कोशिश करें।');
-  renderAnalyzedClips(events);
-  $('bar').style.width='100%';$('percent').textContent='100%';
-  $('scanHeading').textContent='AI analysis completed!';
-  $('scanText').textContent=(result.analysis.summary || 'AI ने वीडियो के संभावित मोमेंट पहचान लिए हैं।')+' कृपया टाइमस्टैम्प जाँच लें।';
-  $('results').classList.remove('hidden');
-  updateClipScenePreviews();
-  playClip(1);
-  setTimeout(()=>$('results').scrollIntoView({behavior:'smooth',block:'start'}),300);
- }catch(error){
-  $('scanHeading').textContent='AI analysis could not be completed';
-  $('scanText').textContent=error.message;
-  $('bar').style.width='0%';$('percent').textContent='0%';
- }finally{
-  $('yesBtn').disabled=false;
- }
+ $('scanHeading').textContent='YouTube preview only';
+ $('scanText').textContent='YouTube links can be previewed here, but cannot be sent to the clip exporter. Upload a video file that you own or have permission to edit to run AI analysis and export clips.';
+ $('bar').style.width='0%';$('percent').textContent='';
+ $('uploadPanel').scrollIntoView({behavior:'smooth',block:'start'});
 });
 function selectClip(el, scrollToEditor){
  document.querySelectorAll('.clip').forEach(x=>x.classList.remove('active'));
@@ -471,6 +429,63 @@ async function apiPost(path, payload){
  if(!response.ok)throw new Error(data.message||('Request failed ('+response.status+')'));
  return data;
 }
+
+// Real upload -> Gemini analysis flow. The selected local file is uploaded as multipart/form-data.
+(function connectVideoUpload(){
+ const input=$('sourceVideo'),preview=$('localVideoPreview'),info=$('uploadFileInfo');
+ const button=$('prepareUploadBtn'),status=$('uploadStatus');
+ let previewUrl='';
+ input.addEventListener('change',()=>{
+  uploadedVideoId='';
+  const file=input.files&&input.files[0];
+  status.textContent='';button.disabled=true;
+  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}
+  preview.pause();preview.removeAttribute('src');preview.load();preview.classList.add('hidden');
+  if(!file){info.textContent='No video selected.';return;}
+  const supported=['video/mp4','video/quicktime','video/webm','video/x-matroska'];
+  if(!supported.includes(file.type)){
+   input.value='';info.textContent='Please choose MP4, MOV, WebM or MKV video.';return;
+  }
+  if(file.size>150*1024*1024){input.value='';info.textContent='Video must be 150 MB or smaller.';return;}
+  info.textContent=file.name+' · '+(file.size/1024/1024).toFixed(1)+' MB';
+  previewUrl=URL.createObjectURL(file);preview.src=previewUrl;preview.classList.remove('hidden');button.disabled=false;
+  status.textContent='Video ready. Press Upload & Find AI Clips.';
+ });
+ button.addEventListener('click',async()=>{
+  const file=input.files&&input.files[0];if(!file)return;
+  button.disabled=true;
+  $('results').classList.add('hidden');$('scanSection').classList.remove('hidden');$('scanBox').classList.remove('hidden');
+  $('scanHeading').textContent='Uploading video…';$('scanText').textContent='Securely sending the selected file to ClipSpark backend.';
+  $('bar').style.width='15%';$('percent').textContent='15%';
+  $('scanSection').scrollIntoView({behavior:'smooth',block:'start'});
+  try{
+   const form=new FormData();form.append('video',file);
+   const uploadResponse=await fetch(API_BASE+'/api/upload-video',{method:'POST',body:form});
+   const uploaded=await uploadResponse.json().catch(()=>({}));
+   if(!uploadResponse.ok||!uploaded.videoId)throw new Error(uploaded.message||'Video upload failed.');
+   uploadedVideoId=uploaded.videoId;
+   $('bar').style.width='35%';$('percent').textContent='35%';
+   $('scanHeading').textContent='Gemini is analyzing your video…';
+   $('scanText').textContent='Finding funny moments, gaming highlights, reactions and interesting scenes.';
+   const result=await apiPost('/api/analyze-upload',{videoId:uploadedVideoId});
+   const events=Array.isArray(result.analysis?.events)?result.analysis.events:[];
+   if(!events.length)throw new Error('AI को कोई notable clip नहीं मिला। दूसरी वीडियो से कोशिश करें।');
+   renderAnalyzedClips(events);
+   $('bar').style.width='100%';$('percent').textContent='100%';
+   $('scanHeading').textContent='AI analysis completed!';
+   $('scanText').textContent=(result.analysis.summary||'AI ने वीडियो के moments पहचान लिए हैं।')+' Export से पहले timestamps जाँच लें।';
+   $('results').classList.remove('hidden');
+   $('playerHelp').textContent='नीचे चुनी गई clip का preview ऊपर uploaded video player में चलेगा।';
+   $('exportStatus').textContent='Clip चुनें और MP4 या WebM में Export Selected Clip दबाएँ।';
+   selectClip(document.querySelector('.clip'),false);
+   $('results').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(error){
+   uploadedVideoId='';$('scanHeading').textContent='Upload or analysis failed';$('scanText').textContent=error.message;
+   $('bar').style.width='0%';$('percent').textContent='0%';status.textContent=error.message;
+  }finally{button.disabled=false;}
+ });
+ window.addEventListener('beforeunload',()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);});
+})();
 async function refreshTrialStatus(){
  try{
   const r=await fetch(API_BASE+'/api/trial/status');
@@ -605,15 +620,24 @@ $('generateCaptions').addEventListener('click',async()=>{
 });
 $('exportVideo').addEventListener('click',async()=>{
  const status=$('exportStatus');
- if(!videoId){status.textContent='पहले वीडियो चेक करके क्लिप चुनें।';return;}
- $('exportVideo').disabled=true;status.textContent='Preparing export…';
+ if(!uploadedVideoId){status.textContent='पहले अपनी अनुमति-प्राप्त वीडियो फाइल Upload करें और AI clips आने दें।';return;}
+ const clip=clipRanges[currentClip-1];
+ if(!clip){status.textContent='पहले एक clip चुनें।';return;}
+ $('exportVideo').disabled=true;status.textContent='Clip export हो रही है… कृपया प्रतीक्षा करें।';
  try{
-  const clip=clipRanges[currentClip-1];
-  const data=await apiPost('/api/export',{videoId,clip:{start:clip.start,end:clip.end},resolution:$('exportResolution').value,fps:Number($('exportFps').value),format:$('exportFormat').value,captionAnimation:$('captionAnimation').value,captionStyle:{textColor:$('ccTextColor').value,backgroundColor:$('ccBgColor').value,backgroundOpacity:Number($('ccBgOpacity').value)/100,contrast:Number($('ccContrast').value)/100,outlineColor:$('ccOutlineColor').value,font:$('ccFont').value,fontSize:getComputedStyle($('captionDemo')).fontSize,position:{x:Number($('captionDemo').dataset.x||50),y:Number($('captionDemo').dataset.y||50)}},consumeTrialIfEligible:true});
-  if(data.trialUsed || data.trialRemaining===false){$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}
-  if(data.downloadUrl){status.innerHTML='';const a=document.createElement('a');a.href=data.downloadUrl;a.textContent='Download exported video';a.target='_blank';a.rel='noopener';status.append(a);}
-  else status.textContent=data.message||'Export job submitted. Check your export queue.';
- }catch(err){status.textContent='Export backend is not connected: '+err.message+'. Add POST /api/export to render and return an MP4/WebM download URL.';}
+  const data=await apiPost('/api/export-clip',{
+   videoId:uploadedVideoId,
+   startTime:clip.start,
+   endTime:clip.end,
+   format:$('exportFormat').value
+  });
+  if(data.downloadUrl){
+   status.innerHTML='';
+   const a=document.createElement('a');
+   a.href=data.downloadUrl;a.textContent='Download '+String(data.format||'video').toUpperCase();
+   a.target='_blank';a.rel='noopener';a.download='';status.append(a);
+  }else status.textContent=data.message||'Export completed, but no download link was returned.';
+ }catch(err){status.textContent='Export failed: '+err.message;}
  finally{$('exportVideo').disabled=false;}
 });
 
