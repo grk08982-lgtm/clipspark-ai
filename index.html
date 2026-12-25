@@ -212,14 +212,25 @@ $('checkBtn').addEventListener('click',async()=>{
  const raw=$('ytUrl').value.trim(),id=getId(raw);
  $('videoCard').classList.add('hidden');$('scanSection').classList.add('hidden');
  if(!id){$('status').textContent='Please enter a valid YouTube video URL.';return}
- videoId=id;$('checkBtn').disabled=true;$('status').textContent='Checking video…';
- $('thumb').src='https://img.youtube.com/vi/'+id+'/hqdefault.jpg';
- $('videoTitle').textContent='YouTube video · '+id;$('videoMeta').textContent='Video preview loaded from YouTube';
- $('videoCard').classList.remove('hidden');
- try{const r=await fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+'&format=json');if(r.ok){const d=await r.json();$('videoTitle').textContent=d.title;$('videoMeta').textContent='By '+d.author_name+' · YouTube';}}
- catch(e){$('videoMeta').textContent='Thumbnail preview loaded · title lookup may be unavailable in this browser';}
- $('status').textContent='';$('checkBtn').disabled=false;
- $('videoCard').scrollIntoView({behavior:'smooth',block:'start'});
+ $('checkBtn').disabled=true;$('status').textContent='Checking video…';
+ try{
+  const checked=await apiPost('/api/check-video',{url:'https://www.youtube.com/watch?v='+id});
+  if(!checked.success || checked.videoId!==id)throw new Error('Backend could not verify this video URL.');
+  videoId=id;
+  $('thumb').src='https://img.youtube.com/vi/'+id+'/hqdefault.jpg';
+  $('videoTitle').textContent='YouTube video · '+id;$('videoMeta').textContent='Video URL verified by ClipSpark AI backend';
+  $('videoCard').classList.remove('hidden');
+  try{
+   const r=await fetch('https://www.youtube.com/oembed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)+'&format=json');
+   if(r.ok){const d=await r.json();$('videoTitle').textContent=d.title;$('videoMeta').textContent='By '+d.author_name+' · YouTube';}
+  }catch(e){$('videoMeta').textContent='Backend verified the link · title lookup may be unavailable';}
+  $('status').textContent='';
+  $('videoCard').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){
+  $('status').textContent='Video check failed: '+e.message;
+ }finally{
+  $('checkBtn').disabled=false;
+ }
 });
 $('noBtn').addEventListener('click',()=>{$('videoCard').classList.add('hidden');$('clipPlayer').src='';$('status').textContent='No problem — paste the correct video link.';$('ytUrl').focus();});
 const clipRanges = [
