@@ -129,6 +129,7 @@ input::file-selector-button{border:0;border-radius:8px;padding:8px 10px;backgrou
 .profile-detail strong,.profile-detail small{display:block}
 @media(max-width:500px){.profile-nav .nav-email{max-width:90px;font-size:11px}.profile-nav{gap:5px;padding:5px}.navactions{gap:5px}nav{gap:6px}}
 </style>
+<style>[hidden]{display:none!important} .profile-nav{cursor:pointer}</style>
 </head>
 <body>
 <header>
@@ -539,7 +540,7 @@ function avatar(node,user){
 try {
   if(firebaseConfig.apiKey==="YOUR_API_KEY") throw Error("Add your Firebase web configuration to enable sign-in.");
   auth=getAuth(initializeApp(firebaseConfig));
-  setPersistence(auth,browserLocalPersistence).catch(e=>status("Session storage: "+e.code));
+  setPersistence(auth, browserLocalPersistence).catch(e=>status("Session storage: "+e.code));
   onAuthStateChanged(auth,user=>{
     el("authBtn").hidden=!!user;
     el("profileBtn").hidden=!user;
@@ -547,7 +548,7 @@ try {
     el("profileDetails").hidden=!user;
     el("authInfo").textContent=user?"Your profile":"Sign in to your account.";
     if(user){
-      el("navEmail").textContent=user.email||user.displayName||user.phoneNumber||"Profile";
+      el("navEmail").textContent=user.displayName||user.email||user.phoneNumber||"Profile";
       el("profileName").textContent=user.displayName||"FileStudio user";
       el("profileEmail").textContent=user.email||"";
       el("profilePhone").textContent=user.phoneNumber||"";
