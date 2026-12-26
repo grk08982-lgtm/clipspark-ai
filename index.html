@@ -505,14 +505,15 @@ bind("compressPdf",async()=>{
 });
 </script>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-// Paste the Web app configuration from Firebase Console here.
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBLI95ksYXCVFDEw23GGfDVl0g45ZOFK0c",
+  authDomain: "filestudio-d537a.firebaseapp.com",
+  projectId: "filestudio-d537a",
+  storageBucket: "filestudio-d537a.firebasestorage.app",
+  messagingSenderId: "293599994886",
+  appId: "1:293599994886:web:f28ca4e42fd8f2d679cf87"
 };
 const el=id=>document.getElementById(id);
 const status=msg=>el("authStatus").textContent=msg;
