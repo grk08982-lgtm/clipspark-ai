@@ -76,6 +76,40 @@ footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);
 }
 @media(max-width:350px){.home-grid{grid-template-columns:1fr}}
 </style>
+
+<style>
+:root{--ink:#17223b;--muted:#64748b;--blue:#5146e5;--line:#e2e8f2;--soft:#f0efff}
+body{background:#f8faff}
+header{position:sticky;top:0;z-index:5;background:#ffffffed;backdrop-filter:blur(14px)}
+nav,main{max-width:1050px}
+.brand{display:flex;align-items:center;gap:0}
+.brand:before{content:"";width:34px;height:34px;margin-right:10px;border-radius:11px;background:linear-gradient(135deg,#5146e5,#a855f7);box-shadow:0 4px 12px #5146e544}
+.hero{position:relative;overflow:hidden;padding:58px 16px 46px;background:radial-gradient(ellipse at 15% 20%,#dceaff 0,transparent 45%),radial-gradient(ellipse at 85% 10%,#eadbff 0,transparent 42%),linear-gradient(180deg,#f3f4ff,#f8faff)}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#7b83b42b 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(90deg,#000,transparent 32%,transparent 68%,#000)}
+.tag{background:#fff;color:#5146e5;border:1px solid #ddd9ff;box-shadow:0 3px 10px #5146e515}
+h1{font-size:clamp(38px,7vw,70px);font-weight:850;letter-spacing:-3px;background:linear-gradient(110deg,#17223b 30%,#5146e5 70%,#9333ea);color:transparent;background-clip:text}
+.hero p{font-size:17px}
+main{padding-top:24px}
+.home-grid{gap:20px}
+.tile{--accent:#4f46e5;--tint:#eeedff;--wash:#f9f8ff;position:relative;overflow:hidden;isolation:isolate;padding:27px;border-radius:24px;background:linear-gradient(135deg,#fff 35%,var(--wash));box-shadow:0 8px 25px #25395d0c;border:1px solid var(--line);transition:transform .2s,box-shadow .2s,border-color .2s}
+.tile[data-open=create]{--accent:#087c64;--tint:#d8f7ec;--wash:#f0fdf7}
+.tile[data-open=pdf]{--accent:#c34835;--tint:#ffe4dc;--wash:#fff6f1}
+.tile[data-open=convert]{--accent:#9333b9;--tint:#f4e2ff;--wash:#fdf5ff}
+.tile:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 12px 30px #25395d1c}
+.tile .icon{background:var(--tint);color:var(--accent);width:58px;height:58px;border-radius:18px}
+.tile .icon svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile strong{font-size:24px;letter-spacing:-.7px}
+.tile .open{display:inline-block;color:var(--accent);background:var(--tint);padding:7px 14px;border-radius:30px;font-size:14px}
+.card{border-radius:22px;box-shadow:0 8px 25px #25395d0b;padding:24px}
+section h2{font-size:34px}
+input[type=file]{padding:16px 10px;border:1.5px dashed #a9b8dd;background:#f7f8ff;cursor:pointer}
+input::file-selector-button{border:0;border-radius:8px;padding:8px 10px;background:#e6e5ff;color:#4338ca;font-weight:650;margin-right:8px}
+.action{background:linear-gradient(110deg,#5146e5,#7545e9);box-shadow:0 4px 12px #5146e52b}
+.back{margin:0}
+.status:not(:empty){padding:10px;background:#f1f5ff;border-radius:10px}
+@media(max-width:650px){.hero{padding:36px 12px 28px}.home-grid{gap:12px}.tile{padding:17px;border-radius:19px}.tile strong{font-size:18px}.tile .icon{width:46px;height:46px}.tile .open{padding:6px 10px}.card{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body>
 <header>
@@ -88,31 +122,31 @@ footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);
 <div class="hero" id="hero">
   <span class="tag">Free Online Tools</span>
   <h1>Photo & PDF Tools</h1>
-  <p class="muted">Choose a category to get started.</p>
+  <p class="muted">Edit, convert and create files in a few clicks.</p>
 </div>
 
 <main>
   <div class="grid home-grid" id="home">
     <button class="tile" data-open="photos">
-      <span class="icon">KB</span>
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/></svg></span>
       <strong>Photo Tools</strong>
       <small>Compress photos and resize images.</small>
       <span class="open">Open tools →</span>
     </button>
     <button class="tile" data-open="create">
-      <span class="icon">+</span>
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z M15 3v5h4 M12 11v7 M8.5 14.5h7"/></svg></span>
       <strong>Create PDF</strong>
       <small>Turn photos or text into a PDF.</small>
       <span class="open">Open tools →</span>
     </button>
     <button class="tile" data-open="pdf">
-      <span class="icon">PDF</span>
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z M15 3v5h4 M8 12h8 M8 16h6"/></svg></span>
       <strong>PDF Tools</strong>
       <small>Convert, merge, extract and compress PDFs.</small>
       <span class="open">Open tools →</span>
     </button>
     <button class="tile" data-open="convert">
-      <span class="icon">⇄</span>
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h16l-4-4 M21 16H5l4 4 M19 8l-4 4 M5 16l4-4"/></svg></span>
       <strong>Image Converter</strong>
       <small>Convert PNG images to JPG.</small>
       <span class="open">Open tools →</span>
