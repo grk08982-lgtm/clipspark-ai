@@ -506,7 +506,7 @@ bind("compressPdf",async()=>{
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBLI95ksYXCVFDEw23GGfDVl0g45ZOFK0c",
   authDomain: "filestudio-d537a.firebaseapp.com",
@@ -534,7 +534,24 @@ async function run(fn){
   status("Please wait...");
   try{await fn();status("")}catch(e){status(e.message||"Sign-in failed. Please try again.")}
 }
-el("googleLogin").onclick=()=>run(()=>signInWithPopup(auth,new GoogleAuthProvider()));
+// Recover the result after returning from Google on mobile.
+if(auth){
+  getRedirectResult(auth).then(result=>{
+    if(result){status("Signed in successfully.");}
+  }).catch(e=>{
+    if(!el("authDialog").open) el("authDialog").showModal();
+    status("Google sign-in: "+(e.code||e.message));
+  });
+}
+el("googleLogin").onclick=()=>run(async()=>{
+  const provider=new GoogleAuthProvider();
+  provider.setCustomParameters({prompt:"select_account"});
+  if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
+    await signInWithRedirect(auth,provider);
+  } else {
+    await signInWithPopup(auth,provider);
+  }
+});
 el("facebookLogin").onclick=()=>run(()=>signInWithPopup(auth,new FacebookAuthProvider()));
 el("sendOtp").onclick=()=>run(async()=>{
   const phone=el("phone").value.trim();
