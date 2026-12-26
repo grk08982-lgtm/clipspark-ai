@@ -88,7 +88,7 @@
 #sourceVideo{display:block;width:100%;padding:12px;background:#090909;border:1px dashed #655080;border-radius:10px;color:#ddd}
 #localVideoPreview{max-width:100%;max-height:420px;object-fit:contain}
 </style>
-</head>
+<style>@keyframes workbar{0%,100%{opacity:.5}50%{opacity:1}}.bar.working{animation:workbar 1s infinite}</style></head>
 <body>
 <div class="wrap">
 <header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="white"/></svg></div>ClipSpark <span class="gradient">AI</span></div><div class="top-actions"><div class="tag trial-tag">✦ FIRST FREE TRIAL</div><button class="btn secondary account-open" id="accountOpen" type="button" aria-expanded="false"><span class="account-avatar" id="accountAvatar" aria-hidden="true">G</span><span class="account-name" id="accountName">Login with Google</span></button><div class="account-menu" id="accountMenu" aria-hidden="true"><div class="account-menu-profile"><img class="account-menu-photo" id="menuProfilePhoto" alt="Google profile" src="" style="display:none"><span class="account-menu-photo" id="menuProfileFallback" style="display:grid;place-items:center;color:white;font-weight:900">G</span><div><div class="account-menu-name" id="menuProfileName">Google Account</div><div class="account-menu-email" id="menuProfileEmail"></div></div></div><button class="btn secondary" type="button" id="menuLogout">Logout</button></div></div></header>
@@ -102,7 +102,7 @@
 <section id="scanSection" class="hidden">
  <div class="section-title"><h2>Preview your <span class="gradient">video segments</span></h2><p>AI will find notable moments; choose one of the detected clips to preview it below.</p></div>
  <div class="scanbox" id="scanBox"><div class="orb">✦</div><h3 id="scanHeading">AI is analysing your video…</h3><div class="scantext" id="scanText">Checking scenes, speech and potential highlights</div><div class="progress"><div class="bar" id="bar"></div></div><div class="scantext" id="percent">0%</div></div>
- <div id="results" class="hidden"><div class="section-title"><h2>Your <span class="gradient">AI-detected clips</span> are ready</h2><p>Select an AI-detected moment to preview that part of your video.</p></div>
+ <label for="sourcePick">Choose original video (MP4, MOV, WebM, MKV)</label><input id="sourcePick" class="hidden" type="file" accept="video/*"><div id="results" class="hidden"><div class="section-title"><h2>Your <span class="gradient">AI-detected clips</span> are ready</h2><p>Select an AI-detected moment to preview that part of your video.</p></div>
  <div class="clipgrid" id="clipGrid">
  <div class="clip active" data-clip="1"><div class="clipthumb">▶<span class="duration">01:10</span></div><div class="clipinfo"><strong>Clip 01 · Full Clip</strong><small>00:12 – 01:22</small></div></div>
  <div class="clip" data-clip="2"><div class="clipthumb">▶<span class="duration">01:15</span></div><div class="clipinfo"><strong>Clip 02 · Full Clip</strong><small>02:18 – 03:33</small></div><div class="clip-actions"><button class="btn secondary preview-clip">Preview clip</button><button class="btn use-clip">Edit this</button></div></div>
@@ -114,7 +114,7 @@
  </div>
  <div class="editpanel"><div class="edithead"><h3>✦ Edit your clip</h3><span class="pill" id="activeClipLabel">CLIP 01</span></div><div class="editgrid"><div class="preview">
   <div class="canvas" id="canvas">
-   <iframe id="editorVideo" title="Selected clip inside editor" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+   <video id="localVideoPreview" controls playsinline style="display:none;width:100%;height:100%;object-fit:contain"></video><iframe id="editorVideo" title="Selected clip inside editor" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
    <div class="caption-demo" id="captionDemo" title="Drag the generated CC subtitles to reposition them" style="display:none"></div>
   </div>
   <div class="smallnote">Tip: वीडियो पर टेक्स्ट को उंगली/माउस से पकड़कर अपनी पसंद की जगह ले जाएँ।</div>
@@ -343,10 +343,46 @@ $('yesBtn').addEventListener('click',()=>{
  $('scanSection').classList.remove('hidden');
  $('results').classList.add('hidden');
  $('scanBox').classList.remove('hidden');
- $('scanHeading').textContent='Video confirmed';
- $('scanText').textContent='Video confirmed. An authorized video source must be connected to generate and export clips.';
- $('bar').style.width='0%';$('percent').textContent='';
+ $('scanHeading').textContent='Choose original video';
+ $('scanText').textContent='Select a video you own or have permission to edit. YouTube links alone cannot be analyzed.';
+ $('bar').style.width='0%';$('percent').textContent='Waiting for video';
  $('scanSection').scrollIntoView({behavior:'smooth',block:'start'});
+ $('sourcePick').classList.remove('hidden');
+});
+$('sourcePick').addEventListener('change',async e=>{
+ const file=e.target.files[0]; if(!file)return;
+ uploadedVideoId='';clipRanges=[];
+ $('scanHeading').textContent='Uploading video…';
+ $('scanText').textContent='Sending your original video to the server.';
+ $('bar').style.width='5%';$('percent').textContent='Uploading';
+ $('yesBtn').disabled=true;e.target.disabled=true;
+ try{
+  const form=new FormData();form.append('video',file);
+  const uploaded=await new Promise((resolve,reject)=>{
+   const xhr=new XMLHttpRequest();xhr.open('POST',API_BASE+'/api/upload-video');
+   xhr.timeout=240000;
+   xhr.upload.onprogress=ev=>{if(ev.lengthComputable){const p=Math.round(ev.loaded/ev.total*100);$('bar').style.width=(5+p*.35)+'%';$('percent').textContent='Upload '+p+'%';}};
+   xhr.onload=()=>{try{const d=JSON.parse(xhr.responseText);if(xhr.status>=200&&xhr.status<300&&d.success&&d.videoId)resolve(d);else reject(new Error(d.message||'Upload failed'));}catch(err){reject(err);}};
+   xhr.onerror=()=>reject(new Error('Network error'));xhr.ontimeout=()=>reject(new Error('Upload timed out'));xhr.send(form);
+  });
+  uploadedVideoId=uploaded.videoId;
+  $('scanHeading').textContent='AI is analysing your video…';
+  $('scanText').textContent='Waiting for Gemini to find highlights. This can take a few minutes.';
+  $('bar').style.width='45%';$('bar').classList.add('working');$('percent').textContent='Analyzing…';
+  const data=await apiPost('/api/analyze-upload',{videoId:uploadedVideoId});
+  const events=data.analysis?.events;
+  if(!Array.isArray(events)||!events.length)throw new Error('No clips returned. Try another video.');
+  renderAnalyzedClips(events);currentClip=1;
+  $('bar').classList.remove('working');$('bar').style.width='100%';$('percent').textContent='100%';
+  $('scanBox').classList.add('hidden');$('results').classList.remove('hidden');
+  $('sourcePick').classList.add('hidden');
+  const local=$('localVideoPreview');local.src=URL.createObjectURL(file);
+  $('editorVideo').style.display='none';local.style.display='block';
+  playClip(1);
+ }catch(err){
+  $('scanHeading').textContent='Analysis failed';$('scanText').textContent=err.message;
+  $('bar').classList.remove('working');$('bar').style.width='0%';$('percent').textContent='Please retry';
+ }finally{$('yesBtn').disabled=false;e.target.disabled=false;e.target.value='';}
 });
 function selectClip(el, scrollToEditor){
  document.querySelectorAll('.clip').forEach(x=>x.classList.remove('active'));
