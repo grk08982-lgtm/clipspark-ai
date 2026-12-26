@@ -3,213 +3,393 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Photo & PDF Tools</title>
+<title>File Studio — Photo & PDF Tools</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f6fb;color:#18243a;font:16px system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:20px}
-h1{margin-bottom:6px} p{line-height:1.5}
-section{background:white;border:1px solid #dce3ee;border-radius:16px;padding:20px;margin:18px 0}
-label{display:block;margin:12px 0 6px}
+:root{
+  --ink:#18243b;--muted:#64748b;--blue:#315ce8;
+  --line:#e1e7f0;--soft:#f4f7ff;--white:#fff
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:#fff;color:var(--ink);
+  font:16px/1.55 system-ui,-apple-system,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fff;
+  border-bottom:1px solid var(--line)}
+nav,.wrap{max-width:1120px;margin:auto;padding:16px 24px}
+nav{display:flex;align-items:center;justify-content:space-between;
+  gap:14px;flex-wrap:wrap}
+.brand{font-size:23px;font-weight:800;letter-spacing:-1px}
+.brand span{color:var(--blue)}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+a{color:var(--ink);text-decoration:none}
+.links a{padding:7px 12px;border-radius:20px;font-size:14px}
+.links a:hover{background:var(--soft);color:var(--blue)}
+.hero{text-align:center;padding:52px 16px 40px;
+  background:linear-gradient(180deg,#f1f5ff,#fff)}
+.hero h1{font-size:clamp(32px,6vw,58px);line-height:1.12;
+  letter-spacing:-2px;margin:12px 0}
+.hero p,.sub{color:var(--muted);margin:6px 0}
+.tag{display:inline-block;background:#eaf0ff;color:var(--blue);
+  border-radius:30px;padding:5px 14px;font-size:13px;font-weight:700}
+section{margin:28px 0 48px}
+h2{font-size:27px;margin:0;letter-spacing:-.7px}
+h3{margin:0;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:20px;background:#fff;
+  padding:22px;box-shadow:0 5px 20px #1e3a5f08;min-width:0}
+.icon{display:grid;place-items:center;width:42px;height:42px;
+  background:var(--soft);color:var(--blue);border-radius:12px;
+  font-weight:800;margin-bottom:12px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
 input,textarea,select,button{font:inherit}
-input,textarea,select{width:100%;padding:10px;border:1px solid #b9c6d8;border-radius:8px}
-textarea{min-height:110px}
-button{background:#245bd6;color:white;border:0;border-radius:9px;padding:12px 16px;margin-top:12px;cursor:pointer}
+input,textarea,select{width:100%;border:1px solid #cfd8e6;
+  background:#fff;color:var(--ink);padding:10px;border-radius:10px}
+input[type=file]{font-size:14px;background:#f8faff}
+textarea{min-height:120px;resize:vertical}
+button{background:var(--blue);color:#fff;border:0;border-radius:10px;
+  padding:11px 16px;cursor:pointer;font-weight:650;margin-top:14px}
+button:hover{background:#244ac9}
 button:disabled{opacity:.6;cursor:wait}
-#preview{max-width:100%;max-height:240px;margin-top:12px}
-#status{white-space:pre-wrap;color:#174b91}
+.status{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.status:empty{display:none}
+.preview{display:block;max-width:100%;max-height:200px;
+  margin-top:12px;border-radius:10px}
+[hidden]{display:none!important}
+footer{border-top:1px solid var(--line);padding:22px;text-align:center;
+  color:var(--muted);font-size:14px}
+@media(max-width:650px){
+  .grid{grid-template-columns:1fr}
+  .wrap,nav{padding:12px 15px}
+  .card{padding:17px}
+  .hero{padding:32px 12px}
+  .links{gap:2px}
+  .links a{padding:6px 9px}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>Photo & PDF Tools</h1>
-<p>फोटो और PDF को अपने डिवाइस पर कन्वर्ट करें।</p>
+<header>
+<nav>
+  <a class="brand" href="#">File<span>Studio</span></a>
+  <div class="links">
+    <a href="#photos">Photos</a>
+    <a href="#create">Create PDF</a>
+    <a href="#pdf">PDF Tools</a>
+  </div>
+</nav>
+</header>
 
-<section>
-<h2>Photo Compressor</h2>
-<input id="photo" type="file" accept="image/jpeg,image/png">
-<label for="kb">कितने KB तक चाहिए?</label>
-<input id="kb" type="number" min="1" value="100" list="sizes">
-<datalist id="sizes">
-<option value="20"><option value="50"><option value="100">
-<option value="200"><option value="500">
-</datalist>
-<button id="compress">Compress & Download JPG</button>
-<img id="preview" hidden alt="Compressed photo preview">
+<div class="hero">
+  <span class="tag">Free Online Tools</span>
+  <h1>Photo & PDF Tools</h1>
+  <p>फोटो का KB बदलें, PDF बनाएँ और फाइलें कन्वर्ट करें।</p>
+</div>
+
+<main class="wrap">
+<section id="photos">
+  <h2>Photo Tools</h2>
+  <p class="sub">फोटो का साइज और फॉर्मेट बदलें।</p>
+  <div class="grid">
+    <article class="card">
+      <div class="icon">KB</div>
+      <h3>Photo Compressor</h3>
+      <label for="photo">फोटो चुनें</label>
+      <input id="photo" type="file" accept="image/jpeg,image/png">
+      <label for="kb">अधिकतम साइज (KB)</label>
+      <input id="kb" type="number" min="1" value="100" list="sizes">
+      <datalist id="sizes">
+        <option value="20"><option value="50"><option value="100">
+        <option value="200"><option value="500">
+      </datalist>
+      <button id="compress">Compress & Download</button>
+      <p id="photoStatus" class="status" role="status"></p>
+      <img id="preview" class="preview" hidden alt="Compressed photo">
+    </article>
+    <article class="card">
+      <div class="icon">JPG</div>
+      <h3>PNG to JPG</h3>
+      <label for="png">PNG फोटो चुनें</label>
+      <input id="png" type="file" accept="image/png">
+      <button id="pngJpg">Convert to JPG</button>
+      <p class="status" role="status"></p>
+    </article>
+    <article class="card">
+      <div class="icon">↔</div>
+      <h3>Resize Image</h3>
+      <label for="resizeFile">फोटो चुनें</label>
+      <input id="resizeFile" type="file" accept="image/jpeg,image/png">
+      <label for="width">चौड़ाई (pixels)</label>
+      <input id="width" type="number" min="1" max="5000" value="800">
+      <button id="resize">Resize & Download</button>
+      <p class="status" role="status"></p>
+    </article>
+  </div>
 </section>
 
-<section>
-<h2>Create PDF</h2>
-<label for="images">एक या कई JPG/PNG फोटो चुनें</label>
-<input id="images" type="file" accept="image/jpeg,image/png" multiple>
-<button id="imagePdf">Photos to PDF</button>
-<label for="content">या अपना टेक्स्ट लिखें</label>
-<textarea id="content" placeholder="यहाँ टेक्स्ट लिखें..."></textarea>
-<button id="textPdf">Text to PDF</button>
+<section id="create">
+  <h2>Create PDF</h2>
+  <p class="sub">फोटो या लिखे हुए टेक्स्ट से PDF बनाएँ।</p>
+  <div class="grid">
+    <article class="card">
+      <div class="icon">PDF</div>
+      <h3>JPG / PNG to PDF</h3>
+      <label for="images">एक या कई फोटो चुनें</label>
+      <input id="images" type="file" accept="image/jpeg,image/png" multiple>
+      <button id="imagePdf">Create PDF</button>
+      <p class="status" role="status"></p>
+    </article>
+    <article class="card">
+      <div class="icon">Aa</div>
+      <h3>Text to PDF</h3>
+      <label for="content">अपना टेक्स्ट लिखें</label>
+      <textarea id="content" placeholder="यहाँ लिखें..."></textarea>
+      <button id="textPdf">Create PDF</button>
+      <p class="status" role="status"></p>
+    </article>
+  </div>
 </section>
 
-<section>
-<h2>PDF to JPG</h2>
-<input id="pdf" type="file" accept="application/pdf">
-<button id="pdfJpg">हर पेज का JPG बनाएँ</button>
-<div id="pages"></div>
+<section id="pdf">
+  <h2>PDF Tools</h2>
+  <p class="sub">PDF के पेज बदलें, जोड़ें या अलग करें।</p>
+  <div class="grid">
+    <article class="card">
+      <div class="icon">IMG</div>
+      <h3>PDF to JPG</h3>
+      <label for="pdfFile">PDF चुनें</label>
+      <input id="pdfFile" type="file" accept="application/pdf">
+      <button id="pdfJpg">Convert Pages</button>
+      <p class="status" role="status"></p>
+      <div id="pages"></div>
+    </article>
+    <article class="card">
+      <div class="icon">+</div>
+      <h3>Merge PDF</h3>
+      <label for="mergeFiles">दो या ज्यादा PDF चुनें</label>
+      <input id="mergeFiles" type="file" accept="application/pdf" multiple>
+      <button id="merge">Merge & Download</button>
+      <p class="status" role="status"></p>
+    </article>
+    <article class="card">
+      <div class="icon">÷</div>
+      <h3>Extract PDF Pages</h3>
+      <label for="splitFile">PDF चुनें</label>
+      <input id="splitFile" type="file" accept="application/pdf">
+      <label for="range">पेज नंबर (जैसे 1-3 या 2,5)</label>
+      <input id="range" value="1">
+      <button id="split">Extract & Download</button>
+      <p class="status" role="status"></p>
+    </article>
+    <article class="card">
+      <div class="icon">↓</div>
+      <h3>Compress PDF</h3>
+      <label for="smallPdf">PDF चुनें</label>
+      <input id="smallPdf" type="file" accept="application/pdf">
+      <label for="quality">इमेज क्वालिटी</label>
+      <select id="quality">
+        <option value="0.8">High</option>
+        <option value="0.6" selected>Medium</option>
+        <option value="0.4">Low</option>
+      </select>
+      <p class="sub">पेज इमेज में बदलेंगे; टेक्स्ट सर्च नहीं हो पाएगा।</p>
+      <button id="compressPdf">Compress PDF</button>
+      <p class="status" role="status"></p>
+    </article>
+  </div>
 </section>
-<p id="status" role="status"></p>
 </main>
+<footer>FileStudio · Photo & PDF Tools</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script>
-const $ = id => document.getElementById(id);
-pdfjsLib.GlobalWorkerOptions.workerSrc =
+const $=id=>document.getElementById(id);
+if(window.pdfjsLib){
+  pdfjsLib.GlobalWorkerOptions.workerSrc=
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-
-function download(blob, name) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
-function jpg(canvas, quality) {
-  return new Promise((resolve, reject) =>
-    canvas.toBlob(b => b ? resolve(b) : reject(Error("JPG नहीं बना")),
-      "image/jpeg", quality));
+function file(id){
+  const f=$(id).files[0];
+  if(!f) throw Error("पहले फाइल चुनें।");
+  return f;
 }
-function canvasAt(w, h) {
-  const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(w));
-  c.height = Math.max(1, Math.round(h));
+function save(blob,name){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function canvas(w,h){
+  const c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));
   return c;
 }
-async function loadImage(file) {
-  if (!file) throw Error("पहले फोटो चुनें।");
-  const url = URL.createObjectURL(file);
-  try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    return img;
-  } finally { URL.revokeObjectURL(url); }
+function paint(img,w,h){
+  const c=canvas(w,h),ctx=c.getContext("2d");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+  ctx.drawImage(img,0,0,c.width,c.height);
+  return c;
 }
-function run(id, fn) {
-  $(id).onclick = async () => {
-    $(id).disabled = true;
-    $("status").textContent = "प्रोसेस हो रहा है…";
-    try { await fn(); }
-    catch (e) { $("status").textContent = e.message; }
-    finally { $(id).disabled = false; }
+function jpeg(c,q){
+  return new Promise((resolve,reject)=>c.toBlob(
+    b=>b?resolve(b):reject(Error("JPG नहीं बन पाई।")),"image/jpeg",q));
+}
+async function image(f){
+  const url=URL.createObjectURL(f);
+  try{
+    const img=new Image();img.src=url;await img.decode();return img;
+  }finally{URL.revokeObjectURL(url);}
+}
+function bind(id,fn){
+  const btn=$(id),status=btn.parentElement.querySelector(".status");
+  btn.onclick=async()=>{
+    btn.disabled=true;status.textContent="प्रोसेस हो रहा है…";
+    try{const msg=await fn();status.textContent=msg||"फाइल तैयार है।";}
+    catch(e){status.textContent=e.message||"कुछ गलत हुआ।";}
+    finally{btn.disabled=false;}
   };
 }
-run("compress", async () => {
-  const file = $("photo").files[0];
-  const target = Number($("kb").value) * 1024;
-  if (!Number.isFinite(target) || target < 1024)
-    throw Error("कम से कम 1 KB चुनें।");
-  const img = await loadImage(file);
-  let scale = Math.min(1, 3000 / Math.max(img.width, img.height));
-  let result;
-  for (let attempt = 0; attempt < 35; attempt++) {
-    const c = canvasAt(img.width * scale, img.height * scale);
-    const ctx = c.getContext("2d");
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.drawImage(img, 0, 0, c.width, c.height);
-    let low = 0.05, high = 0.95, best = null;
-    for (let i = 0; i < 9; i++) {
-      const q = (low + high) / 2;
-      const b = await jpg(c, q);
-      if (b.size <= target) { best = b; low = q; }
-      else high = q;
+bind("compress",async()=>{
+  const f=file("photo"),target=Number($("kb").value)*1024;
+  if(!Number.isFinite(target)||target<1024)throw Error("सही KB चुनें।");
+  const img=await image(f);
+  let scale=Math.min(1,3000/Math.max(img.width,img.height)),result;
+  for(let n=0;n<40&&!result;n++){
+    const c=paint(img,img.width*scale,img.height*scale);
+    let lo=.03,hi=.98;
+    for(let i=0;i<10;i++){
+      const q=(lo+hi)/2,b=await jpeg(c,q);
+      if(b.size<=target){result=b;lo=q;}else hi=q;
     }
-    if (best) { result = best; break; }
-    scale *= 0.8;
+    scale*=.8;
   }
-  if (!result) throw Error("इस सीमा में फोटो नहीं बन पाई। KB बढ़ाएँ।");
-  if ($("preview").src.startsWith("blob:"))
-    URL.revokeObjectURL($("preview").src);
-  $("preview").src = URL.createObjectURL(result);
-  $("preview").hidden = false;
-  $("status").textContent =
-    `पहले: ${(file.size/1024).toFixed(1)} KB\nबाद में: ${(result.size/1024).toFixed(1)} KB`;
-  download(result, "compressed.jpg");
+  if(!result)throw Error("KB की सीमा बढ़ाकर देखें।");
+  const p=$("preview");
+  if(p.src.startsWith("blob:"))URL.revokeObjectURL(p.src);
+  p.src=URL.createObjectURL(result);p.hidden=false;
+  save(result,"compressed.jpg");
+  return `पहले ${(f.size/1024).toFixed(1)} KB · बाद में ${(result.size/1024).toFixed(1)} KB`;
 });
-run("imagePdf", async () => {
-  const files = [...$("images").files];
-  if (!files.length) throw Error("पहले फोटो चुनें।");
-  const {jsPDF} = window.jspdf;
-  const doc = new jsPDF();
-  for (let i = 0; i < files.length; i++) {
-    const img = await loadImage(files[i]);
-    const c = canvasAt(img.width, img.height);
-    const ctx = c.getContext("2d");
-    ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.drawImage(img, 0, 0);
-    if (i) doc.addPage();
-    const scale = Math.min(190 / c.width, 277 / c.height);
-    const w = c.width * scale, h = c.height * scale;
-    doc.addImage(c.toDataURL("image/jpeg", .9), "JPEG",
-      (210-w)/2, (297-h)/2, w, h);
+bind("pngJpg",async()=>{
+  const img=await image(file("png"));
+  save(await jpeg(paint(img,img.width,img.height),.95),"converted.jpg");
+});
+bind("resize",async()=>{
+  const img=await image(file("resizeFile")),w=Number($("width").value);
+  if(!Number.isInteger(w)||w<1||w>5000)throw Error("1 से 5000 तक चौड़ाई चुनें।");
+  const h=Math.round(w*img.height/img.width);
+  if(h>8000)throw Error("छोटी चौड़ाई चुनें।");
+  save(await jpeg(paint(img,w,h),.92),"resized.jpg");
+});
+function newPdf(){
+  if(!window.jspdf)throw Error("PDF लाइब्रेरी लोड नहीं हुई। इंटरनेट जाँचें।");
+  return new jspdf.jsPDF();
+}
+bind("imagePdf",async()=>{
+  const files=[...$("images").files];if(!files.length)throw Error("फोटो चुनें।");
+  const doc=newPdf();
+  for(let i=0;i<files.length;i++){
+    const img=await image(files[i]);
+    const s=Math.min(1,2400/Math.max(img.width,img.height));
+    const c=paint(img,img.width*s,img.height*s);
+    const k=Math.min(190/c.width,277/c.height),w=c.width*k,h=c.height*k;
+    if(i)doc.addPage();
+    doc.addImage(c.toDataURL("image/jpeg",.92),"JPEG",(210-w)/2,(297-h)/2,w,h);
   }
   doc.save("photos.pdf");
-  $("status").textContent = "PDF तैयार है।";
 });
-run("textPdf", async () => {
-  const value = $("content").value.trim();
-  if (!value) throw Error("पहले टेक्स्ट लिखें।");
-  const {jsPDF} = window.jspdf;
-  const doc = new jsPDF();
-  // Canvas से हिंदी सहित ब्राउज़र की भाषा के अक्षर सही दिखते हैं।
-  const c = canvasAt(1240, 1754), ctx = c.getContext("2d");
-  const reset = () => {
-    ctx.fillStyle = "white"; ctx.fillRect(0,0,c.width,c.height);
-    ctx.fillStyle = "#111"; ctx.font = "32px sans-serif";
-    ctx.textBaseline = "top";
-  };
-  reset();
-  let y = 80;
-  const flush = () => {
-    doc.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 210, 297);
-  };
-  const line = s => {
-    if (y > 1650) { flush(); doc.addPage(); reset(); y = 80; }
-    ctx.fillText(s, 80, y); y += 48;
-  };
-  for (const para of value.split("\n")) {
-    let s = "";
-    for (const ch of para) {
-      if (s && ctx.measureText(s + ch).width > 1080) {
-        line(s); s = "";
-      }
-      s += ch;
+bind("textPdf",async()=>{
+  const str=$("content").value.trim();if(!str)throw Error("टेक्स्ट लिखें।");
+  const doc=newPdf(),c=canvas(1240,1754),ctx=c.getContext("2d");
+  function reset(){
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle="#111";ctx.font="32px sans-serif";ctx.textBaseline="top";
+  }
+  function flush(){doc.addImage(c.toDataURL("image/jpeg",.94),"JPEG",0,0,210,297);}
+  reset();let y=80;
+  function line(s){
+    if(y>1630){flush();doc.addPage();reset();y=80;}
+    ctx.fillText(s,80,y);y+=48;
+  }
+  const segmenter=typeof Intl.Segmenter==="function"?
+    new Intl.Segmenter(undefined,{granularity:"grapheme"}):null;
+  for(const para of str.split("\n")){
+    let s="";
+    const chars=segmenter?[...segmenter.segment(para)].map(x=>x.segment):Array.from(para);
+    for(const ch of chars){
+      if(s&&ctx.measureText(s+ch).width>1080){line(s);s="";}
+      s+=ch;
     }
     line(s);
   }
-  flush(); doc.save("text.pdf");
-  $("status").textContent = "PDF तैयार है।";
+  flush();doc.save("text.pdf");
 });
-run("pdfJpg", async () => {
-  const file = $("pdf").files[0];
-  if (!file) throw Error("पहले PDF चुनें।");
+async function openPdf(f){
+  if(!window.pdfjsLib)throw Error("PDF लाइब्रेरी लोड नहीं हुई।");
+  return await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+}
+async function renderPage(doc,n,scale){
+  const page=await doc.getPage(n),v=page.getViewport({scale});
+  const c=canvas(v.width,v.height),ctx=c.getContext("2d");
+  await page.render({canvasContext:ctx,viewport:v,background:"white"}).promise;
+  return c;
+}
+bind("pdfJpg",async()=>{
   $("pages").replaceChildren();
-  const doc = await pdfjsLib.getDocument({
-    data: await file.arrayBuffer()
-  }).promise;
-  for (let n = 1; n <= doc.numPages; n++) {
-    const page = await doc.getPage(n);
-    const viewport = page.getViewport({scale: 1.5});
-    const c = canvasAt(viewport.width, viewport.height);
-    await page.render({canvasContext:c.getContext("2d"), viewport}).promise;
-    const blob = await jpg(c, .9);
-    const btn = document.createElement("button");
-    btn.textContent = `Page ${n} JPG डाउनलोड`;
-    btn.onclick = () => download(blob, `page-${n}.jpg`);
+  const doc=await openPdf(file("pdfFile"));
+  for(let n=1;n<=doc.numPages;n++){
+    const c=await renderPage(doc,n,1.5),b=await jpeg(c,.9);
+    const btn=document.createElement("button");
+    btn.textContent=`Page ${n} · JPG`;
+    btn.onclick=()=>save(b,`page-${n}.jpg`);
     $("pages").append(btn);
   }
-  $("status").textContent = `${doc.numPages} पेज तैयार हैं।`;
+  await doc.destroy();return "हर पेज के नीचे डाउनलोड बटन है।";
+});
+bind("merge",async()=>{
+  const files=[...$("mergeFiles").files];
+  if(files.length<2)throw Error("कम से कम दो PDF चुनें।");
+  const out=await PDFLib.PDFDocument.create();
+  for(const f of files){
+    const src=await PDFLib.PDFDocument.load(await f.arrayBuffer());
+    const pages=await out.copyPages(src,src.getPageIndices());
+    pages.forEach(p=>out.addPage(p));
+  }
+  save(new Blob([await out.save()],{type:"application/pdf"}),"merged.pdf");
+});
+bind("split",async()=>{
+  const src=await PDFLib.PDFDocument.load(await file("splitFile").arrayBuffer());
+  const ids=[];
+  for(const part of $("range").value.split(",")){
+    const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if(!m)throw Error("पेज नंबर 1-3 या 2,5 जैसे लिखें।");
+    const a=Number(m[1]),b=Number(m[2]||m[1]);
+    if(a<1||b<a||b>src.getPageCount())throw Error("पेज नंबर PDF की सीमा में रखें।");
+    for(let i=a;i<=b;i++)ids.push(i-1);
+  }
+  const out=await PDFLib.PDFDocument.create();
+  (await out.copyPages(src,[...new Set(ids)])).forEach(p=>out.addPage(p));
+  save(new Blob([await out.save()],{type:"application/pdf"}),"pages.pdf");
+});
+bind("compressPdf",async()=>{
+  const f=file("smallPdf"),q=Number($("quality").value);
+  const src=await openPdf(f),doc=newPdf();
+  for(let n=1;n<=src.numPages;n++){
+    const page=await src.getPage(n),v=page.getViewport({scale:1});
+    const c=await renderPage(src,n,1.25);
+    const w=v.width*25.4/72,h=v.height*25.4/72;
+    const orientation=w>h?"landscape":"portrait";
+    if(n===1){doc.deletePage(1);doc.addPage([w,h],orientation);}
+    else doc.addPage([w,h],orientation);
+    doc.addImage(c.toDataURL("image/jpeg",q),"JPEG",0,0,w,h);
+  }
+  const b=doc.output("blob");await src.destroy();
+  if(b.size>=f.size)throw Error("नई PDF छोटी नहीं हुई। Low क्वालिटी आजमाएँ।");
+  save(b,"compressed.pdf");
+  return `पहले ${(f.size/1024).toFixed(0)} KB · बाद में ${(b.size/1024).toFixed(0)} KB`;
 });
 </script>
 </body>
-</html></script></body></html>
+</html>
