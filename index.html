@@ -83,7 +83,7 @@ body{background:#f8faff}
 header{position:sticky;top:0;z-index:5;background:#ffffffed;backdrop-filter:blur(14px)}
 nav,main{max-width:1050px}
 .brand{display:flex;align-items:center;gap:0}
-.brand:before{content:"";width:34px;height:34px;margin-right:10px;border-radius:11px;background:linear-gradient(135deg,#5146e5,#a855f7);box-shadow:0 4px 12px #5146e544}
+.brand:before{content:none;display:none;width:34px;height:34px;margin-right:10px;border-radius:11px;background:linear-gradient(135deg,#5146e5,#a855f7);box-shadow:0 4px 12px #5146e544}
 .hero{position:relative;overflow:hidden;padding:58px 16px 46px;background:radial-gradient(ellipse at 15% 20%,#dceaff 0,transparent 45%),radial-gradient(ellipse at 85% 10%,#eadbff 0,transparent 42%),linear-gradient(180deg,#f3f4ff,#f8faff)}
 .hero:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#7b83b42b 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(90deg,#000,transparent 32%,transparent 68%,#000)}
 .tag{background:#fff;color:#5146e5;border:1px solid #ddd9ff;box-shadow:0 3px 10px #5146e515}
@@ -110,14 +110,44 @@ input::file-selector-button{border:0;border-radius:8px;padding:8px 10px;backgrou
 @media(max-width:650px){.hero{padding:36px 12px 28px}.home-grid{gap:12px}.tile{padding:17px;border-radius:19px}.tile strong{font-size:18px}.tile .icon{width:46px;height:46px}.tile .open{padding:6px 10px}.card{padding:18px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
+<style>
+.brandmark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#5146e5,#a855f7);box-shadow:0 4px 12px #5146e544;margin-right:10px}
+.brandmark svg{width:25px;height:25px}
+.navactions,.authhead{display:flex;align-items:center;gap:10px}
+.navactions .action{margin:0;padding:8px 14px}
+.authhead{justify-content:space-between}
+#authDialog{border:1px solid var(--line);border-radius:22px;padding:24px;width:min(420px,calc(100% - 28px));color:var(--ink);background:white;box-shadow:0 20px 70px #17223b33}
+#authDialog::backdrop{background:#17223b66}
+.authChoice{display:block;width:100%;padding:11px 14px;margin-top:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:650}
+@media(max-width:420px){.brand{font-size:20px}.brandmark{width:32px;height:32px;margin-right:6px}.navactions{gap:5px}.navactions .back{font-size:12px;padding:7px}}
+</style>
 </head>
 <body>
 <header>
   <nav>
-    <div class="brand">File<span>Studio</span></div>
-    <button class="back" id="homeBtn" hidden>All Tools</button>
+    <div class="brand"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v6h5M9 13h7M9 17h5"/></svg></span>File<span>Studio</span></div>
+    <div class="navactions"><button class="back" id="homeBtn" hidden>All Tools</button><button class="action" id="authBtn">Sign in</button></div>
   </nav>
 </header>
+<dialog id="authDialog">
+  <div class="authhead"><h2>FileStudio account</h2><button id="closeAuth" class="back" aria-label="Close">✕</button></div>
+  <p class="muted" id="authInfo">Sign in to your account.</p>
+  <div id="authOptions">
+    <button class="authChoice" id="googleLogin">Continue with Google</button>
+    <button class="authChoice" id="facebookLogin">Continue with Facebook</button>
+    <label for="phone">Mobile number (with country code)</label>
+    <input id="phone" type="tel" placeholder="+91..." autocomplete="tel">
+    <div id="recaptcha"></div>
+    <button class="authChoice" id="sendOtp">Send OTP</button>
+    <div id="otpArea" hidden>
+      <label for="otp">Verification code</label>
+      <input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <button class="authChoice" id="verifyOtp">Verify OTP</button>
+    </div>
+  </div>
+  <button id="logout" class="authChoice" hidden>Sign out</button>
+  <p id="authStatus" role="status" class="status"></p>
+</dialog>
 
 <div class="hero" id="hero">
   <span class="tag">Free Online Tools</span>
@@ -473,6 +503,53 @@ bind("compressPdf",async()=>{
     return `Original: ${(f.size/1024).toFixed(0)} KB · Output: ${(b.size/1024).toFixed(0)} KB`;
   }finally{await src.destroy()}
 });
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+// Paste the Web app configuration from Firebase Console here.
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_APP_ID"
+};
+const el=id=>document.getElementById(id);
+const status=msg=>el("authStatus").textContent=msg;
+let auth, verifier, confirmation;
+el("authBtn").onclick=()=>{status("");el("authDialog").showModal()};
+el("closeAuth").onclick=()=>el("authDialog").close();
+try {
+  if(firebaseConfig.apiKey==="YOUR_API_KEY") throw Error("Add your Firebase web configuration to enable sign-in.");
+  auth=getAuth(initializeApp(firebaseConfig));
+  onAuthStateChanged(auth,user=>{
+    el("authBtn").textContent=user?"Account":"Sign in";
+    el("authOptions").hidden=!!user;el("logout").hidden=!user;
+    el("authInfo").textContent=user?(user.displayName||user.phoneNumber||user.email||"Signed in"):"Sign in to your account.";
+  });
+} catch(e){status(e.message)}
+async function run(fn){
+  if(!auth){status("Firebase setup is required first.");return}
+  status("Please wait...");
+  try{await fn();status("")}catch(e){status(e.message||"Sign-in failed. Please try again.")}
+}
+el("googleLogin").onclick=()=>run(()=>signInWithPopup(auth,new GoogleAuthProvider()));
+el("facebookLogin").onclick=()=>run(()=>signInWithPopup(auth,new FacebookAuthProvider()));
+el("sendOtp").onclick=()=>run(async()=>{
+  const phone=el("phone").value.trim();
+  if(!/^\+[1-9]\d{7,14}$/.test(phone))throw Error("Enter a valid number with country code.");
+  if(verifier){verifier.clear();verifier=null}
+  el("recaptcha").replaceChildren();
+  verifier=new RecaptchaVerifier(auth,"recaptcha",{size:"normal"});
+  confirmation=await signInWithPhoneNumber(auth,phone,verifier);
+  el("otpArea").hidden=false;
+});
+el("verifyOtp").onclick=()=>run(async()=>{
+  if(!confirmation)throw Error("Request an OTP first.");
+  await confirmation.confirm(el("otp").value.trim());
+  el("otpArea").hidden=true;el("otp").value="";confirmation=null;
+});
+el("logout").onclick=()=>run(()=>signOut(auth));
 </script>
 </body>
 </html>
