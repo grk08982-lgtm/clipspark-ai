@@ -93,74 +93,23 @@
 <div class="wrap">
 <header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="white"/></svg></div>ClipSpark <span class="gradient">AI</span></div><div class="top-actions"><div class="tag trial-tag">✦ FIRST FREE TRIAL</div><button class="btn secondary account-open" id="accountOpen" type="button" aria-expanded="false"><span class="account-avatar" id="accountAvatar" aria-hidden="true">G</span><span class="account-name" id="accountName">Login with Google</span></button><div class="account-menu" id="accountMenu" aria-hidden="true"><div class="account-menu-profile"><img class="account-menu-photo" id="menuProfilePhoto" alt="Google profile" src="" style="display:none"><span class="account-menu-photo" id="menuProfileFallback" style="display:grid;place-items:center;color:white;font-weight:900">G</span><div><div class="account-menu-name" id="menuProfileName">Google Account</div><div class="account-menu-email" id="menuProfileEmail"></div></div></div><button class="btn secondary" type="button" id="menuLogout">Logout</button></div></div></header>
 <section class="hero"><div class="eyebrow">TURN LONG VIDEOS INTO VIRAL SHORTS</div><h1>Make every moment <span class="gradient">count.</span></h1><p>Check a YouTube link and prepare your clip project.</p></section>
-<section class="panel" id="inputPanel"><label class="label" for="ytUrl">YouTube video URL</label><div class="urlrow"><input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off"><button class="btn" id="checkBtn">Check Video&nbsp; →</button></div><div class="hint">Paste a public YouTube video link to preview it before creating clips.</div><div class="status" id="status"></div></section>
+<section class="panel" id="inputPanel"><label class="label" for="ytUrl">YouTube video URL</label><div class="urlrow"><input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off"><button class="btn" id="checkBtn">Check Now&nbsp; →</button></div><div class="hint">Paste a public YouTube video link to preview it before creating clips.</div><div class="status" id="status"></div></section>
 <section id="videoCard" class="video-card hidden">
  <div class="video-head"><span class="step">STEP 01 / VIDEO CONFIRMATION</span><span class="pill">VIDEO FOUND</span></div>
  <div class="video-preview"><img class="thumb" id="thumb" alt="YouTube video thumbnail"><div><h2 class="video-title" id="videoTitle">Loading video details…</h2><div class="video-meta" id="videoMeta">YouTube video preview</div></div></div>
- <div class="confirm"><strong>Is this the video you want to turn into clips?</strong><div class="actions"><button class="btn secondary" id="noBtn">No</button><button class="btn yes" id="yesBtn">Yes, continue&nbsp; →</button></div></div>
+ <div class="confirm"><strong>Is this the video you want to analyse?</strong><div class="actions"><button class="btn secondary" id="noBtn">No</button><button class="btn yes" id="yesBtn">Yes, continue&nbsp; →</button></div></div>
 </section>
 <section id="scanSection" class="hidden">
- <div class="section-title"><h2>Preview your <span class="gradient">video segments</span></h2><p>AI will find notable moments; choose one of the detected clips to preview it below.</p></div>
- <div class="scanbox" id="scanBox"><div class="orb">✦</div><h3 id="scanHeading">AI is analysing your video…</h3><div class="scantext" id="scanText">Checking scenes, speech and potential highlights</div><div class="progress"><div class="bar" id="bar"></div></div><div class="scantext" id="percent">0%</div></div>
- <div id="results" class="hidden"><div class="section-title"><h2>Your <span class="gradient">AI-detected clips</span> are ready</h2><p>Select an AI-detected moment to preview that part of your video.</p></div>
- <div class="clipgrid" id="clipGrid"></div>
- <div class="clip-player-wrap" id="clipPlayerWrap">
-   <div class="player-help" id="playerHelp">Only the selected clip plays in the editor preview below. Choose “Edit this” to customise that clip.</div>
- </div>
- <div class="editpanel"><div class="edithead"><h3>✦ Edit your clip</h3><span class="pill" id="activeClipLabel">CLIP 01</span></div><div class="editgrid"><div class="preview">
-  <div class="canvas" id="canvas">
-   <video id="localVideoPreview" controls playsinline style="display:none;width:100%;height:100%;object-fit:contain"></video><iframe id="editorVideo" title="Selected clip inside editor" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-   <div class="caption-demo" id="captionDemo" title="Drag the generated CC subtitles to reposition them" style="display:none"></div>
-  </div>
-  <div class="smallnote">Tip: वीडियो पर टेक्स्ट को उंगली/माउस से पकड़कर अपनी पसंद की जगह ले जाएँ।</div>
- </div><div class="controls">
- <label>Video ratio</label><div class="choices" id="ratios"><button class="choice selected" data-ratio="9:16">9:16 Shorts</button><button class="choice" data-ratio="1:1">1:1 Square</button><button class="choice" data-ratio="16:9">16:9 Wide</button></div>
- <label for="fontSize">Text size</label><input type="range" id="fontSize" min="16" max="38" value="25">
- <div class="smallnote">The controls in Auto Captions / Subtitles style the actual generated CC text. To generate spoken words, the speech-to-text backend must be connected. The sample clip time ranges remain demo data.</div>
- </div></div></div>
- <section class="feature-panel" id="captionsPanel">
-  <h3>✦ Auto Captions / Subtitles</h3>
-  <p class="feature-sub">वीडियो में जो बोला जाएगा, AI उसे पहचानकर उसी भाषा में subtitles बनाएगा। Auto language detection और animated caption styles के लिए speech-to-text backend जरूरी है।</p>
-  <div class="field-row">
-   <div><label for="captionLanguage">Spoken language</label><select id="captionLanguage"><option value="auto">Auto detect language</option><option value="en">English</option><option value="hi">Hindi</option><option value="gu">Gujarati</option><option value="mr">Marathi</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="bn">Bengali</option><option value="pa">Punjabi</option><option value="es">Spanish</option><option value="fr">French</option><option value="ar">Arabic</option></select></div>
-   <div><label for="captionAnimation">Caption animation</label><select id="captionAnimation"><option value="pop">Pop-up</option><option value="bounce">Bounce</option><option value="fade">Fade in</option><option value="type">Typewriter</option><option value="none">No animation</option></select></div>
-  </div>
-  <div class="field-row caption-design-controls">
-   <div><label for="ccTextColor">Caption text color</label><input type="color" id="ccTextColor" value="#ffffff"></div>
-   <div><label for="ccBgColor">Caption background</label><input type="color" id="ccBgColor" value="#17112b"></div>
-   <div><label for="ccOutlineColor">Text outline / shadow</label><input type="color" id="ccOutlineColor" value="#000000"></div>
-   <div><label for="ccFont">Caption font</label><select id="ccFont"><option value="bold">Bold</option><option value="clean">Clean</option><option value="comic">Comic</option><option value="rounded">Rounded</option></select></div>
-  </div>
-  <div><label for="ccBgOpacity">Background transparency</label><input type="range" id="ccBgOpacity" min="0" max="100" value="35"></div>
-  <div><label for="ccContrast">CC contrast</label><input type="range" id="ccContrast" min="50" max="200" value="100"></div>
-  <div class="caption-toolbar">
-   <button type="button" id="generateCaptions">Generate Auto Captions</button>
-   <button type="button" id="applyCaptionStyle">Preview Animation</button>
-  </div>
-  <div class="caption-list" id="captionList"><div class="caption-line"><span>Auto captions will appear here after speech recognition.</span><small>Waiting</small></div></div>
-  <div class="export-status" id="captionStatus">Captions need a connected speech-to-text service to detect the spoken language and words accurately.</div>
- </section>
- <section class="feature-panel" id="exportPanel">
-  <h3>⬇ Export Video</h3>
-  <p class="feature-sub">Choose MP4 or WebM and export the selected section of your uploaded video. YouTube previews cannot be exported directly.</p>
-  <div class="export-grid">
-   <div><label for="exportResolution">Resolution</label><select id="exportResolution"><option value="720p">720p HD</option><option value="1080p" selected>1080p Full HD</option><option value="1440p">2K / 1440p</option><option value="2160p">4K / 2160p</option><option value="source">Source quality</option></select></div>
-   <div><label for="exportFps">Frame rate</label><select id="exportFps"><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="50">50 FPS</option><option value="60">60 FPS</option></select></div>
-   <div><label for="exportFormat">Format</label><select id="exportFormat"><option value="mp4" selected>MP4</option><option value="webm">WebM</option></select></div>
-  </div>
-  <button class="btn" type="button" id="exportVideo">Export Selected Clip</button>
-  <div class="export-status" id="exportStatus">Upload a video and select an AI-detected clip to export.</div>
- </section>
- </div>
+<div class="scanbox" id="scanBox"><h3 id="scanHeading">AI analysis</h3><div id="scanText" class="scantext"></div></div>
+<div id="results" class="hidden"><div class="section-title"><h2>Funny moments</h2><p>Suggested timestamps — check the video to confirm.</p></div><div class="clipgrid" id="clipGrid"></div></div>
 </section>
-
 <section class="pricing" id="pricing">
  <div class="section-title"><h2>Simple <span class="gradient">Pricing</span></h2><p>Start with one free shot. Upgrade whenever you need more clips.</p></div>
  <div class="pricing-grid">
   <article class="price-card featured">
    <span class="free-tag">FIRST TRIAL FREE</span><h3>Free Trial</h3><div class="price">₹0 <small>/ first trial</small></div>
    <p>Try ClipSpark before choosing a package.</p>
-   <ul><li>1 free shot</li><li>Preview and choose a clip</li><li>No payment for first trial</li></ul>
+   <ul><li>1 free shot</li><li>Get suggested timestamps</li><li>No payment for first trial</li></ul>
    <button class="btn" type="button" onclick="document.getElementById('ytUrl').focus();window.scrollTo({top:0,behavior:'smooth'})">Start Free</button>
   </article>
   <article class="price-card">
@@ -176,7 +125,7 @@
    <button class="btn" type="button" onclick="alert('Payment checkout is not connected yet. Connect your payment gateway to activate this package.')">Get 500 Shots</button>
   </article>
  </div>
- <div class="notice"><strong>Important:</strong> AI analysis and MP4/WebM clip export work for uploaded videos. YouTube links can be analyzed and previewed; export requires an authorized source file. Review suggested timestamps before exporting. Payments and shot-credit deductions are not connected.</div>
+ <div class="notice">One analysis per Google account. Payment packages are not active yet.</div>
 </section>
 
 <div class="footer">CLIPSPARK AI · CREATE SOMETHING AMAZING</div>
@@ -203,244 +152,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let videoId='',uploadedVideoId='',currentClip=1;
-function getId(raw){
- try{
-  const u=new URL(raw);
-  const host=u.hostname.toLowerCase().replace(/^www\./,'').replace(/^m\./,'');
-  if(!['youtube.com','youtu.be','youtube-nocookie.com'].includes(host))return '';
-  let id='';
-  if(host==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';
-  else if(u.searchParams.get('v'))id=u.searchParams.get('v');
-  else {const m=u.pathname.match(/\/(?:shorts|embed|live)\/([^/?]+)/);id=m?m[1]:'';}
-  return /^[A-Za-z0-9_-]{11}$/.test(id)?id:'';
- }catch(e){return '';}
-}
-$('checkBtn').addEventListener('click',async()=>{
- const raw=$('ytUrl').value.trim(),id=getId(raw);
- $('videoCard').classList.add('hidden');$('scanSection').classList.add('hidden');
- if(!id){$('status').textContent='Please enter a valid YouTube video URL.';return}
- $('checkBtn').disabled=true;$('status').textContent='Checking video…';
- try{
-  const checked=await apiPost('/api/check-video',{url:raw});
-  // Support both response shapes: top-level videoId and nested video.videoId.
-  const returnedVideoId=checked?.videoId || checked?.video?.videoId || '';
-  if(!checked?.success) {
-   throw new Error(checked?.message || 'Backend could not verify this video URL.');
-  }
-  if(returnedVideoId && returnedVideoId!==id) {
-   throw new Error('Backend returned a different video ID. Please try the link again.');
-  }
-  if(!returnedVideoId) {
-   throw new Error('Backend response is missing videoId. Check that the latest server.js is deployed on Render.');
-  }
-  videoId=id;
-  const videoInfo=checked.video || {};
-  $('thumb').src=videoInfo.thumbnail || ('https://img.youtube.com/vi/'+id+'/hqdefault.jpg');
-  $('videoTitle').textContent=videoInfo.title || 'YouTube video · '+id;
-  $('videoMeta').textContent=videoInfo.author ? 'By '+videoInfo.author+' · YouTube' : 'Video URL verified by ClipSpark AI backend';
-  $('videoCard').classList.remove('hidden');
-  $('status').textContent='';
-  $('videoCard').scrollIntoView({behavior:'smooth',block:'start'});
- }catch(e){
-  $('status').textContent='Video check failed: '+e.message;
- }finally{
-  $('checkBtn').disabled=false;
- }
-});
-$('noBtn').addEventListener('click',()=>{$('videoCard').classList.add('hidden');$('editorVideo').src=''; if(ccPlayer && ccPlayer.stopVideo){try{ccPlayer.stopVideo();}catch(e){}}$('status').textContent='No problem — paste the correct video link.';$('ytUrl').focus();});
-let clipRanges = [
- {start:12,end:82,label:'CLIP 01'},
- {start:138,end:213,label:'CLIP 02'},
- {start:306,end:381,label:'CLIP 03'},
- {start:500,end:575,label:'CLIP 04'}
-];
-function formatTime(seconds){
- const m=Math.floor(seconds/60),s=seconds%60;
- return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
-}
-let activeCaptionSegments=[];
-let ccPlayer=null,ccPlayerReady=false,ccSyncTimer=null;
-function startCaptionSync(){
- if(ccSyncTimer) return;
- ccSyncTimer=setInterval(()=>{
-  if(!activeCaptionSegments.length||!ccPlayer||typeof ccPlayer.getCurrentTime!=='function')return;
-  let t=0;try{t=ccPlayer.getCurrentTime();}catch(e){return;}
-  const seg=activeCaptionSegments.find(c=>t>=c.start&&t<c.end);
-  const overlay=$('captionDemo');
-  if(seg){overlay.textContent=seg.text||'';overlay.style.display='block';overlay.style.pointerEvents='auto';}
-  else overlay.style.display='none';
- },100);
-}
-window.onYouTubeIframeAPIReady=function(){
- try{ccPlayer=new YT.Player('editorVideo',{events:{onReady:()=>{ccPlayerReady=true;startCaptionSync();},onStateChange:startCaptionSync}});}catch(e){}
-};
-(function loadYouTubeIframeApi(){
- if(!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')){
-  const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
- }
-})();
-function playClip(index){
- const clip=clipRanges[index-1];
- if(!clip)return;
- if(uploadedVideoId){
-  const player=$('localVideoPreview');
-  player.currentTime=clip.start;
-  player.play().catch(()=>{});
-  $('playerHelp').textContent=clip.label+' · Uploaded video · '+formatTime(clip.start)+' – '+formatTime(clip.end)+'.';
-  return;
- }
- if(!videoId){$('playerHelp').textContent='Upload a video to preview and export AI clips.';return;}
- const base='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)
-   +'?start='+clip.start+'&end='+clip.end+'&autoplay=1&controls=1&rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
- if(ccPlayerReady && ccPlayer && typeof ccPlayer.loadVideoById==='function'){
-  try{ccPlayer.loadVideoById({videoId:videoId,startSeconds:clip.start,endSeconds:clip.end});}
-  catch(e){$('editorVideo').src=base;}
- }else{$('editorVideo').src=base;}
- $('playerHelp').textContent=clip.label+' · Video confirmed · '+formatTime(clip.start)+' – '+formatTime(clip.end)+'.';
-}
-function updateClipScenePreviews(){
- document.querySelectorAll('.clip').forEach((card,i)=>{
-  const box=card.querySelector('.clipthumb');
-  if(!box || !videoId) return;
-  const start=clipRanges[i].start;
-  const frame=document.createElement('iframe');
-  frame.title='Clip '+String(i+1).padStart(2,'0')+' scene preview at '+formatTime(start);
-  frame.loading='lazy';
-  frame.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';
-  frame.referrerPolicy='strict-origin-when-cross-origin';
-  frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)+'?start='+start+'&controls=1&rel=0&playsinline=1';
-  const duration=box.querySelector('.duration');
-  box.replaceChildren(frame);
-  if(duration) box.appendChild(duration);
- });
-}
-
-function escapeHTML(value){
- return String(value ?? '').replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
-}
-function renderAnalyzedClips(events){
- clipRanges = events.slice(0,4).map((event,index)=>({
-  start:Math.max(0,Math.floor(Number(event.startTime))),
-  end:Math.max(1,Math.ceil(Number(event.endTime))),
-  label:'CLIP '+String(index+1).padStart(2,'0'),
-  title:event.title || event.category || ('Moment '+(index+1)),
-  category:event.category || 'Interesting Moments',
-  reason:event.reason || ''
- })).filter(clip=>clip.end>clip.start);
- $('clipGrid').innerHTML = clipRanges.map((clip,index)=>{
-  const duration=formatTime(clip.end-clip.start);
-  return `<div class=\"clip${index===0?' active':''}\" data-clip=\"${index+1}\"><div class=\"clipthumb\">▶<span class=\"duration\">${duration}</span></div><div class=\"clipinfo\"><strong>${escapeHTML(clip.category)} · ${escapeHTML(clip.title)}</strong><small>${formatTime(clip.start)} – ${formatTime(clip.end)}</small><small>${escapeHTML(clip.reason)}</small></div><div class=\"clip-actions\"><button class=\"btn secondary preview-clip\" type=\"button\">Preview clip</button><button class=\"btn use-clip\" type=\"button\">Edit this</button></div></div>`;
- }).join('');
- $('activeClipLabel').textContent=clipRanges.length?'CLIP 01':'NO CLIPS';
-}
-$('yesBtn').addEventListener('click',async()=>{
- if(!videoId)return;
- $('scanSection').classList.remove('hidden');$('results').classList.add('hidden');$('scanBox').classList.remove('hidden');
- $('scanHeading').textContent='AI is analysing your video…';$('scanText').textContent='Finding funny moments in the public YouTube video.';
- $('yesBtn').disabled=true;$('checkBtn').disabled=true;uploadedVideoId='';clipRanges=[];
- $('editorVideo').style.display='';$('localVideoPreview').style.display='none';
- let p=3;$('bar').style.width=p+'%';$('percent').textContent='Analyzing…';
- const timer=setInterval(()=>{p=Math.min(92,p+Math.max(1,(92-p)*0.08));$('bar').style.width=p+'%';},800);
- $('scanSection').scrollIntoView({behavior:'smooth',block:'start'});
- try{
-  const data=await apiPost('/api/analyze-video',{url:'https://www.youtube.com/watch?v='+videoId});
-  const events=data.analysis?.events;
-  if(!Array.isArray(events)||!events.length)throw new Error('No moments returned. Try another public video.');
-  renderAnalyzedClips(events);currentClip=1;$('bar').style.width='100%';$('percent').textContent='100%';
-  $('scanBox').classList.add('hidden');$('results').classList.remove('hidden');playClip(1);
- }catch(err){$('scanHeading').textContent='Analysis failed';$('scanText').textContent=err.message;$('bar').style.width='0%';$('percent').textContent='Try again';}
- finally{clearInterval(timer);$('yesBtn').disabled=false;$('checkBtn').disabled=false;}
-});
-function selectClip(el, scrollToEditor){
- document.querySelectorAll('.clip').forEach(x=>x.classList.remove('active'));
- el.classList.add('active');currentClip=Number(el.dataset.clip);
- $('activeClipLabel').textContent='CLIP 0'+currentClip;
- activeCaptionSegments=[];
- $('captionDemo').textContent='';$('captionDemo').style.display='none';$('captionDemo').dataset.x='50';$('captionDemo').dataset.y='50';$('captionDemo').style.left='50%';$('captionDemo').style.top='50%';
- $('captionList').innerHTML='<div class="caption-line"><span>Generate Auto Captions to show the spoken words on this video.</span><small>Waiting</small></div>';
- playClip(currentClip);
- if(scrollToEditor) $('activeClipLabel').scrollIntoView({behavior:'smooth',block:'center'});
-}
-$('clipGrid').addEventListener('click',e=>{
- const card=e.target.closest('.clip');
- if(!card)return;
- if(e.target.closest('button'))e.stopPropagation();
- selectClip(card,!!e.target.closest('.use-clip'));
-});
-document.querySelectorAll('#ratios .choice').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#ratios .choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('canvas').className='canvas'+(b.dataset.ratio==='16:9'?' landscape':b.dataset.ratio==='1:1'?' square':'');}));
-$('fontSize').addEventListener('input',e=>$('captionDemo').style.fontSize=e.target.value+'px');
-
-// Live styling controls for the auto-caption preview.
-(function setupAutoCaptionDesign(){
- const el=$('captionDemo');
- const hexToRgba=(hex,alpha)=>{const v=hex.replace('#','');const n=parseInt(v,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${alpha})`;};
- const apply=()=>{
-  el.style.color=$('ccTextColor').value;
-  el.style.backgroundColor=hexToRgba($('ccBgColor').value,Number($('ccBgOpacity').value)/100);
-  const shadow=$('ccOutlineColor').value;
-  el.style.textShadow=`2px 2px 0 ${shadow}, -1px -1px 0 ${shadow}, 1px -1px 0 ${shadow}, -1px 1px 0 ${shadow}`;
-  const font=$('ccFont').value;
-  el.style.fontFamily=font==='comic'?'Trebuchet MS, cursive':font==='clean'?'Arial, sans-serif':font==='rounded'?'Arial Rounded MT Bold, Trebuchet MS, sans-serif':'Arial Black, Arial, sans-serif';
-  el.style.fontWeight=font==='clean'?'700':'900';
-  el.style.filter='contrast('+Number($('ccContrast').value)+'%)';
- };
- ['ccTextColor','ccBgColor','ccOutlineColor','ccBgOpacity','ccFont','ccContrast'].forEach(id=>$(id).addEventListener('input',apply));
- $('ccFont').addEventListener('change',apply);
- apply();
-})();
-
-// Drag caption text anywhere within the video canvas (mouse + touch).
-(function enableCaptionDrag(){
- const canvas=$('canvas'), caption=$('captionDemo');
- let dragging=false, startX=0, startY=0, baseX=50, baseY=50;
- function point(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height};}
- caption.addEventListener('pointerdown',e=>{
-  dragging=true;caption.setPointerCapture(e.pointerId);
-  const p=point(e);startX=p.x;startY=p.y;
-  const left=parseFloat(caption.dataset.x||'50'),top=parseFloat(caption.dataset.y||'50');
-  baseX=left;baseY=top;e.preventDefault();
- });
- caption.addEventListener('pointermove',e=>{
-  if(!dragging)return;
-  const p=point(e);
-  const x=Math.max(5,Math.min(95,baseX+(p.x-startX)/p.w*100));
-  const y=Math.max(5,Math.min(95,baseY+(p.y-startY)/p.h*100));
-  caption.dataset.x=x;caption.dataset.y=y;
-  caption.style.left=x+'%';caption.style.top=y+'%';
- });
- function stop(){dragging=false;}
- caption.addEventListener('pointerup',stop);
- caption.addEventListener('pointercancel',stop);
-})();
-
-
-// Backend endpoints. Configure these routes on your server before publishing.
-const API_BASE = 'https://clipspark-ai-backend.onrender.com';
-async function apiPost(path, payload){
- const response=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
- let data={};try{data=await response.json();}catch(e){}
- if(!response.ok)throw new Error(data.message||('Request failed ('+response.status+')'));
- return data;
-}
-
-async function refreshTrialStatus(){
- try{
-  const r=await fetch(API_BASE+'/api/trial/status');
-  if(!r.ok)return;
-  const d=await r.json();
-  if(d.trialUsed){$('accountOpen').title='Free trial already used';$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}
- }catch(e){}
-}
-refreshTrialStatus();
-$('accountOpen').addEventListener('click',()=>{
- if(window.currentClipSparkUser){const menu=$('accountMenu');const open=!menu.classList.contains('open');menu.classList.toggle('open',open);menu.setAttribute('aria-hidden',String(!open));$('accountOpen').setAttribute('aria-expanded',String(open));}
- else $('accountModal').classList.add('open');
-});
-document.addEventListener('click',e=>{if(!$('accountMenu').contains(e.target)&&!$('accountOpen').contains(e.target)){$('accountMenu').classList.remove('open');$('accountMenu').setAttribute('aria-hidden','true');$('accountOpen').setAttribute('aria-expanded','false');}});
-$('accountClose').addEventListener('click',()=>$('accountModal').classList.remove('open'));
-$('accountModal').addEventListener('click',e=>{if(e.target===$('accountModal'))$('accountModal').classList.remove('open');});
-// Firebase Google Authentication setup — ClipSpark AI Firebase Web App.
+const API_BASE='https://clipspark-ai-backend.onrender.com';
 const firebaseConfig = {
  apiKey: "AIzaSyDNlkMEVjM3--jQN0neHXlHt8t6nm9SFBU",
  authDomain: "clipspark-ai-26b4e.firebaseapp.com",
@@ -449,136 +161,85 @@ const firebaseConfig = {
  messagingSenderId: "635919127563",
  appId: "1:635919127563:web:d85fd14b6a629ad439e30e"
 };
-let firebaseAuth=null;
-function setAccountHeader(user){
- window.currentClipSparkUser=user||null;
- const avatar=$('accountAvatar'),name=$('accountName'),button=$('accountOpen');
- const profile=$('accountProfile'),photo=$('profilePhoto'),fallback=$('profileFallback');
- const menuPhoto=$('menuProfilePhoto'),menuFallback=$('menuProfileFallback');
- if(user){
-  const fullName=(user.displayName||'Google User').trim();
-  const email=user.email||'';
-  name.textContent=fullName.split(/\s+/)[0]||'Account';
-  button.classList.add('logged-in');
-  button.title=fullName+(email?' · '+email:'')+' — अकाउंट विवरण और Logout के लिए टैप करें';
-  const initials=fullName.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'G';
-  if(user.photoURL){
-   avatar.textContent='';avatar.style.backgroundImage='url("'+user.photoURL.replace(/["\\]/g,'')+'")';avatar.style.backgroundSize='cover';avatar.style.backgroundPosition='center';avatar.style.backgroundColor='transparent';
-   photo.src=user.photoURL;photo.style.display='block';fallback.style.display='none';
-   menuPhoto.src=user.photoURL;menuPhoto.style.display='block';menuFallback.style.display='none';
-  }else{
-   avatar.style.backgroundImage='';avatar.textContent=initials;photo.style.display='none';fallback.style.display='grid';fallback.textContent=initials;
-   menuPhoto.style.display='none';menuFallback.style.display='grid';menuFallback.textContent=initials;
-  }
-  $('profileFullName').textContent=fullName;$('profileEmail').textContent=email;
-  $('menuProfileName').textContent=fullName;$('menuProfileEmail').textContent=email;
-  profile.style.display='flex';$('accountIntro').textContent='तुम्हारा Google अकाउंट ClipSpark AI में लॉगिन है।';
-  $('googleSignIn').style.display='none';$('googleSignOut').style.display='block';
-  $('accountModal').classList.remove('open');
- }else{
-  name.textContent='Login with Google';button.classList.remove('logged-in');button.title='Login with Google';
-  avatar.style.backgroundImage='';avatar.textContent='G';
-  profile.style.display='none';photo.removeAttribute('src');$('accountIntro').textContent='अपने Google अकाउंट से सुरक्षित तरीके से लॉगिन करें। आपका Free Trial आपके अकाउंट से जुड़ा रहेगा।';
-  $('googleSignIn').style.display='flex';$('googleSignOut').style.display='none';
-  $('accountMenu').classList.remove('open');menuPhoto.removeAttribute('src');$('menuProfileEmail').textContent='';
- }
-}
-async function initFirebaseAuth(){
- try{
-  if(!window.firebase)throw new Error('Firebase SDK load नहीं हुआ। इंटरनेट कनेक्शन जाँचें।');
-  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-  firebaseAuth=firebase.auth();
-  await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-  try{const redirectResult=await firebaseAuth.getRedirectResult();if(redirectResult&&redirectResult.user)setAccountHeader(redirectResult.user);}catch(redirectError){$('accountStatus').textContent='Google Login Error: '+(redirectError.code||'')+' '+(redirectError.message||'');$('accountModal').classList.add('open');}
-  firebaseAuth.onAuthStateChanged(async user=>{
-   setAccountHeader(user);
-   if(!user){$('accountStatus').textContent='Google Login के लिए Continue with Google दबाएँ।';return;}
-   $('accountStatus').textContent='लॉगिन सफल: '+(user.email||'');
-   try{
-    const token=await user.getIdToken();
-    const r=await fetch(API_BASE+'/api/auth/session',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}});
-    if(r.ok){const d=await r.json();if(d.trialUsed)$('accountOpen').previousElementSibling.textContent='FREE TRIAL USED';}
-   }catch(e){/* Login remains valid even if trial sync endpoint is unavailable. */}
-  });
- }catch(e){$('accountStatus').textContent='Firebase setup error: '+(e.message||e);}
-}
-initFirebaseAuth();
-$('googleSignIn').addEventListener('click',async()=>{
- if(!firebaseAuth){$('accountStatus').textContent='Firebase शुरू नहीं हुआ। पेज Refresh करके फिर कोशिश करें।';return;}
- try{
-  const provider=new firebase.auth.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
-  $('accountStatus').textContent='Google अकाउंट खुल रहा है…';
-  // Mobile browsers often block popups; redirect is more reliable on phones.
-  if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
-   await firebaseAuth.signInWithRedirect(provider);return;
-  }
-  const result=await firebaseAuth.signInWithPopup(provider);
-  if(result&&result.user){setAccountHeader(result.user);$('accountStatus').textContent='लॉगिन सफल: '+(result.user.email||'');}
- }catch(e){$('accountStatus').textContent='Google Login Error: '+(e.code||'')+' '+(e.message||e);}
-});
-$('menuLogout').addEventListener('click',async()=>{
- try{if(firebaseAuth)await firebaseAuth.signOut();setAccountHeader(null);$('accountStatus').textContent='आप लॉगआउट हो गए हैं।';$('accountMenu').classList.remove('open');}
- catch(e){$('accountStatus').textContent='Logout Error: '+(e.message||e.code);}
-});
-$('googleSignOut').addEventListener('click',async()=>{
- try{if(firebaseAuth)await firebaseAuth.signOut();setAccountHeader(null);$('accountStatus').textContent='आप लॉगआउट हो गए हैं।';$('accountModal').classList.remove('open');}
- catch(e){$('accountStatus').textContent='Logout Error: '+(e.message||e.code);}
-});
-$('applyCaptionStyle').addEventListener('click',()=>{
- const el=$('captionDemo');el.classList.remove('anim-pop','anim-bounce','anim-fade','anim-type');
- const type=$('captionAnimation').value;
- if(type!=='none'){void el.offsetWidth;el.classList.add('anim-'+type);}
-});
-$('generateCaptions').addEventListener('click',async()=>{
- const status=$('captionStatus'),list=$('captionList');
- if(!videoId){status.textContent='पहले YouTube वीडियो चेक करके क्लिप चुनें।';return;}
- status.textContent='Generating captions…';list.innerHTML='';
- try{
-  const clip=clipRanges[currentClip-1];
-  const data=await apiPost('/api/captions/transcribe',{videoId,clip:{start:clip.start,end:clip.end},language:$('captionLanguage').value,format:'segments'});
-  if(!Array.isArray(data.captions)||!data.captions.length)throw new Error('No caption segments returned by the server.');
-  activeCaptionSegments=data.captions.map(c=>{
-   const rawStart=Number(c.start||0),rawEnd=Number(c.end??(rawStart+3));
-   const relative=clip.start>0 && rawStart<clip.start;
-   return {text:String(c.text||''),start:relative?clip.start+rawStart:rawStart,end:relative?clip.start+rawEnd:rawEnd};
-  });
-  data.captions.forEach((c)=>{
-   const row=document.createElement('div');row.className='caption-line';
-   const words=document.createElement('span');words.textContent=c.text||'';
-   const time=document.createElement('small');time.textContent=(c.start??'')+'s';
-   row.append(words,time);list.append(row);
-  });
-  status.textContent='Captions generated in detected language: '+(data.language||$('captionLanguage').value)+'. CC text is now draggable on the video preview. Drag it directly on the selected clip.';
-  startCaptionSync();
- }catch(err){
-  activeCaptionSegments=[];$('captionDemo').style.display='none';
-  status.textContent='Auto captions backend is not connected: '+err.message+'. Add POST /api/captions/transcribe with speech recognition and language detection.';
-  list.innerHTML='<div class="caption-line"><span>Connect the transcription API to show the spoken words here.</span><small>API needed</small></div>';
- }
-});
-$('exportVideo').addEventListener('click',async()=>{
- const status=$('exportStatus');
- if(!uploadedVideoId && !videoId){status.textContent='पहले वीडियो और क्लिप चुनें।';return;}
- const clip=clipRanges[currentClip-1];
- if(!clip){status.textContent='पहले एक clip चुनें।';return;}
- $('exportVideo').disabled=true;status.textContent='Clip export हो रही है… कृपया प्रतीक्षा करें।';
- try{
-  const data=await apiPost('/api/export-clip',{
-   videoId:uploadedVideoId || videoId,
-   startTime:clip.start,
-   endTime:clip.end,
-   format:$('exportFormat').value,
-   resolution:({'1440p':'2k','2160p':'4k','source':'1080p'})[$('exportResolution').value] || $('exportResolution').value, fps:Number($('exportFps').value)
-  });
-  if(data.downloadUrl){
-   status.innerHTML='';
-   const a=document.createElement('a');
-   a.href=data.downloadUrl;a.textContent='Download '+String(data.format||'video').toUpperCase();
-   a.target='_blank';a.rel='noopener';a.download='';status.append(a);
-  }else status.textContent=data.message||'Export completed, but no download link was returned.';
- }catch(err){status.textContent='Export failed: '+err.message;}
- finally{$('exportVideo').disabled=false;}
-});
 
-</script>
-</body></html>
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+let user=null, videoId='', used=false, busy=false;
+async function request(path,body,secure=false){
+ const headers={'Content-Type':'application/json'};
+ if(secure){if(!user)throw Error('पहले Google Login करें।');headers.Authorization='Bearer '+await user.getIdToken();}
+ const r=await fetch(API_BASE+path,{method:body===undefined?'GET':'POST',headers,...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const d=await r.json();if(!r.ok)throw Error(d.message||'Request failed');return d;
+}
+function trialLabel(){
+ document.querySelector('.trial-tag').textContent=used?'FREE TRIAL USED':'✦ FREE TRIAL: 1';
+}
+async function syncTrial(){
+ const current=user;if(!current)return;
+ try{const d=await request('/api/trial/status',undefined,true);if(user===current){used=d.trialUsed;trialLabel();}}
+ catch(e){$('status').textContent=e.message;}
+}
+auth.onAuthStateChanged(async u=>{
+ user=u;used=false;trialLabel();videoId='';
+ $('videoCard').classList.add('hidden');$('scanSection').classList.add('hidden');
+ $('accountName').textContent=u?(u.displayName||'Account').split(' ')[0]:'Login with Google';
+ $('accountAvatar').textContent=u?(u.displayName||'G')[0].toUpperCase():'G';
+ $('accountOpen').classList.toggle('logged-in',!!u);
+ $('accountMenu').classList.remove('open');
+ if(u){$('accountModal').classList.remove('open');$('menuProfileName').textContent=u.displayName||'Account';$('menuProfileEmail').textContent=u.email||'';await syncTrial();}
+});
+$('accountOpen').onclick=()=>{
+ if(user){$('accountMenu').classList.toggle('open');}
+ else $('accountModal').classList.add('open');
+};
+$('accountClose').onclick=()=>$('accountModal').classList.remove('open');
+$('googleSignIn').onclick=async()=>{
+ try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+ if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))await auth.signInWithRedirect(p);
+ else await auth.signInWithPopup(p);
+ }catch(e){$('accountStatus').textContent=e.message;}
+};
+$('menuLogout').onclick=()=>auth.signOut();
+$('googleSignOut').onclick=()=>auth.signOut();
+function getId(raw){
+ try{const u=new URL(raw),host=u.hostname.toLowerCase();
+ if(!['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(host)||!['https:','http:'].includes(u.protocol))return '';
+ const id=host==='youtu.be'?u.pathname.split('/')[1]:u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1];
+ return /^[A-Za-z0-9_-]{11}$/.test(id||'')?id:'';
+ }catch{return '';}
+}
+$('checkBtn').onclick=async()=>{
+ if(busy)return;
+ $('videoCard').classList.add('hidden');$('scanSection').classList.add('hidden');videoId='';
+ if(!user){$('accountModal').classList.add('open');return;}
+ await syncTrial();if(used){$('status').textContent='Free trial पहले ही इस्तेमाल हो चुका है।';return;}
+ const raw=$('ytUrl').value.trim(),id=getId(raw);
+ if(!id){$('status').textContent='सही YouTube लिंक डालें।';return;}
+ $('checkBtn').disabled=true;$('status').textContent='Checking…';
+ try{const d=await request('/api/check-video',{url:raw});videoId=id;
+ $('thumb').src=d.video.thumbnail;$('videoTitle').textContent=d.video.title;$('videoMeta').textContent=d.video.author||'YouTube';
+ $('videoCard').classList.remove('hidden');$('status').textContent='';
+ }catch(e){$('status').textContent=e.message;}finally{$('checkBtn').disabled=false;}
+};
+$('ytUrl').oninput=()=>{if(!busy){videoId='';$('videoCard').classList.add('hidden');}};
+$('noBtn').onclick=()=>{if(busy)return;videoId='';$('videoCard').classList.add('hidden');$('ytUrl').value='';$('ytUrl').focus();};
+function fmt(n){n=Math.floor(n);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+$('yesBtn').onclick=async()=>{
+ if(!user||!videoId||busy||used)return;
+ busy=true;$('yesBtn').disabled=true;$('noBtn').disabled=true;$('checkBtn').disabled=true;$('ytUrl').disabled=true;
+ $('scanSection').classList.remove('hidden');$('scanBox').classList.remove('hidden');$('results').classList.add('hidden');
+ $('scanHeading').textContent='AI analysing…';$('scanText').textContent='Finding funny moments. Please wait.';
+ try{
+ const d=await request('/api/analyze-video',{url:'https://www.youtube.com/watch?v='+videoId},true);
+ used=true;trialLabel();
+ const events=d.analysis?.events||[];if(!events.length)throw Error('कोई उपयुक्त मोमेंट नहीं मिला।');
+ const grid=$('clipGrid');grid.replaceChildren();
+ for(const e of events){const card=document.createElement('div');card.className='clip';card.style.padding='16px';
+ const title=document.createElement('strong');title.textContent=e.title;
+ const time=document.createElement('p');time.textContent=fmt(e.startTime)+' – '+fmt(e.endTime);
+ const reason=document.createElement('small');reason.textContent=e.reason;card.append(title,time,reason);grid.append(card);}
+ $('scanBox').classList.add('hidden');$('results').classList.remove('hidden');
+ }catch(e){$('scanHeading').textContent='Analysis failed';$('scanText').textContent=e.message;}
+ finally{await syncTrial();busy=false;$('yesBtn').disabled=false;$('noBtn').disabled=false;$('checkBtn').disabled=false;$('ytUrl').disabled=false;}
+};
+</script></body></html>
