@@ -558,17 +558,17 @@ $('generateCaptions').addEventListener('click',async()=>{
 });
 $('exportVideo').addEventListener('click',async()=>{
  const status=$('exportStatus');
- if(!uploadedVideoId){status.textContent='YouTube preview only: export requires an authorized source file. No downloadable video source is connected.';return;}
+ if(!uploadedVideoId && !videoId){status.textContent='पहले वीडियो और क्लिप चुनें।';return;}
  const clip=clipRanges[currentClip-1];
  if(!clip){status.textContent='पहले एक clip चुनें।';return;}
  $('exportVideo').disabled=true;status.textContent='Clip export हो रही है… कृपया प्रतीक्षा करें।';
  try{
   const data=await apiPost('/api/export-clip',{
-   videoId:uploadedVideoId,
+   videoId:uploadedVideoId || videoId,
    startTime:clip.start,
    endTime:clip.end,
    format:$('exportFormat').value,
-   resolution:$('exportResolution').value, fps:Number($('exportFps').value)
+   resolution:({'1440p':'2k','2160p':'4k','source':'1080p'})[$('exportResolution').value] || $('exportResolution').value, fps:Number($('exportFps').value)
   });
   if(data.downloadUrl){
    status.innerHTML='';
